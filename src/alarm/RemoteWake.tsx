@@ -42,7 +42,7 @@ export function ChildWake({family}:{family:string}){
  async function check(){if(!live||checking||active.current||document.visibilityState!=='visible')return;checking=true
  try{const {data,error}=await supabase.rpc('moymir_wake_claim',{p_family:family,p_device:device});if(!live||error||typeof data!=='string'||!data)return;active.current=true;setRequest(data);setError('')
  try{navigator.vibrate?.([300,250,300,250,600])}catch{}
- const tone=new Audio(import.meta.env.BASE_URL+'alarm/sunrise.mp3');tone.loop=true;tone.volume=.8;audio.current=tone
+ const tone=new Audio(import.meta.env.BASE_URL+'alarm/remote-wake.wav');tone.loop=true;tone.volume=1;audio.current=tone
  void tone.play().catch(()=>{})
  deadline.current=window.setTimeout(stop,45000)
  if(Capacitor.isNativePlatform()&&Capacitor.isPluginAvailable('LocalNotifications')){

@@ -5,8 +5,8 @@ import {Browser} from '@capacitor/browser';
 import {LocalNotifications} from '@capacitor/local-notifications';
 import {playSound} from './sounds';
 import './system.css';
-const APP_VERSION='5.6.7';
-const ALARM_NATIVE_FEATURE=4430;
+const APP_VERSION='5.6.8';
+const ALARM_NATIVE_FEATURE=4460;
 const alarmNative=registerPlugin<{getState():Promise<{featureVersion?:number}>}>('MiroAlarm');
 const BASE_VERSION='3.3.0';
 const MANIFEST='https://hepyen.github.io/moy-mir-adventure-preview/updates/latest.json';
@@ -91,7 +91,7 @@ export function UpdateCenter(){
   </div>
   <div className="mw-update-controls">
    {available?<button disabled={installing} onClick={()=>void install()}>{installing?'Устанавливаем…':isNative?'Обновить сейчас':'Открыть новую версию'}</button>:<button onClick={()=>void check(true)}>{checked?'Проверить':'Проверка…'}</button>}
-   {(nativeUpgradeNeeded||available?.apkUrl)&&<button type="button" onClick={()=>void Browser.open({url:available?.apkUrl||'https://hepyen.github.io/moy-mir-adventure-preview/downloads/'})}>Обновить Android APK</button>}
+   {(nativeUpgradeNeeded||available?.apkUrl)&&<button type="button" onClick={()=>void Browser.open({url:available?.apkUrl||'https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.6.8/MOY_MIR_4.4.6.apk'})}>Обновить Android APK</button>}
   </div>
  </section>;
 }

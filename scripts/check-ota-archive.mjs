@@ -16,7 +16,7 @@ for(const ref of refs){
  const relative=ref.replace(/^\.\//,'').replace(/^\//,'');
  if(!relative.startsWith('assets/')||!zip.file(relative))throw Error('Missing or invalid local asset: '+ref);
 }
-for(const required of ['alarm/sunrise.mp3','alarm/robot.mp3','alarm/meadow.mp3']){
+for(const required of ['alarm/sunrise.mp3','alarm/robot.mp3','alarm/meadow.mp3','alarm/remote-wake.wav']){
  if(!zip.file(required))throw Error('Missing alarm audio: '+required);
 }
 console.log('OTA VERIFIED: local Android paths',refs.join(' | '),'ZIP entries',Object.keys(zip.files).length);

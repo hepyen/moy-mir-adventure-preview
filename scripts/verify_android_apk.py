@@ -26,7 +26,7 @@ with zipfile.ZipFile(args.apk) as apk:
         assert apk.getinfo(name).file_size>200, f"empty asset {name}"
     assert any(n.endswith("classes.dex") for n in names), "missing Android native code"
     assert any(n.endswith("miro_alarm_greeting.mp3") for n in names), "missing Miro audio"
-    for required in ["res/drawable/miro_alarm_robot.png", "res/raw/miro_alarm_sunrise.mp3",
+    for required in ["res/drawable/miro_alarm_robot.png", "res/raw/miro_alarm_sunrise.mp3", "res/raw/miro_alarm_remote.wav",
                      "res/raw/miro_voice_wake.mp3","res/raw/miro_voice_lessons_intro.mp3",
                      "res/raw/miro_voice_chores.mp3","res/raw/miro_voice_bag.mp3",
                      "res/raw/miro_voice_subject_math.mp3","res/raw/miro_voice_subject_history.mp3"]:

@@ -5,7 +5,7 @@ import {supabase} from './supabase';
 type Row=Record<string,any>;
 export type WeeklyOverview={tasks7:number;daily7:number;spiritual7:number;homework7:number;today:string};
 const weeklyEmpty:WeeklyOverview={tasks7:0,daily7:0,spiritual7:0,homework7:0,today:''};
-export type CloudItem={id:string;title:string;points:number;icon?:string;status?:string;cost?:number;weekdays?:number[];active?:boolean;penaltyEnabled?:boolean};
+export type CloudItem={id:string;title:string;points:number;icon?:string;status?:string;cost?:number;gameMinutes?:number;weekdays?:number[];active?:boolean;penaltyEnabled?:boolean};
 const empty={weekly:weeklyEmpty,worldPoints:0,worldNumber:1 as number,balance:0,earned:0,spent:0,deducted:0,spiritualPoints:0,daily:[] as CloudItem[],dailyTemplates:[] as CloudItem[],tasks:[] as CloudItem[],rewards:[] as CloudItem[],proposals:[] as Row[],spiritual:[] as Row[],behavior:[] as Row[],rewardRequests:[] as Row[],pendingSpiritual:[] as Row[],activity:[] as Row[],dailyDone:[] as Row[],pendingPlaytime:[] as Row[],pendingMeals:[] as Row[],choreDecisions:[] as Row[]};
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 type OfflineFamily={familyId:string;childId:string;role:'parent'|'child';childName:string;worldPoints:number;balance:number;worldNumber:number;spiritualPoints:number};
@@ -54,7 +54,7 @@ export function useFamilyCloud(){
      r==='parent'?dailyRows.or('activity_date.gte.'+since+',status.eq.pending'):dailyRows.gte('activity_date',since),
      supabase.from('tasks').select('id,title,points,assigned_child,active').eq('family_id',fid),
      r==='parent'?taskRows.or('activity_date.gte.'+since+',status.eq.pending'):taskRows.gte('activity_date',since),
-     supabase.from('rewards').select('id,title,cost,active').eq('family_id',fid),
+     supabase.from('rewards').select('id,title,cost,active,game_minutes').eq('family_id',fid),
      supabase.from('reward_requests').select('id,reward_id,cost_snapshot,status,mystery_prize,requested_at').eq('family_id',fid).eq('child_id',child),
      supabase.from('behavior_points').select('id,amount,category,reason,cancelled_at,created_at,chore_template_id,chore_date').eq('family_id',fid).eq('child_id',child),
      supabase.from('spiritual_activity_records').select('id,activity_date,step_id,points').eq('family_id',fid).eq('child_id',child).gte('activity_date',new Date(Date.parse(today()+'T12:00:00Z')-6*86400000).toISOString().slice(0,10)),
@@ -80,7 +80,7 @@ export function useFamilyCloud(){
    const dailyTemplates=(dailyt.data??[]).map(x=>({id:x.id,title:x.title,points:x.points,icon:x.icon,active:x.active,weekdays:x.weekdays,penaltyEnabled:x.penalty_enabled===true,status:(Array.isArray(decisionStatus.data)?decisionStatus.data.find((r:Row)=>r.template_id===x.id&&r.activity_date===day&&r.decision!=='approve')?.decision:undefined)||dmap.get(x.id)?.status||'open'}));
    const daily=dailyTemplates.filter(x=>x.active&&x.weekdays?.includes(weekday));
    const taskItems=(tasks.data??[]).filter(x=>x.assigned_child===child&&(r==='parent'||x.active!==false)).map(x=>({id:x.id,title:x.title,points:x.points,active:x.active!==false,status:tmap.get(x.id)?.status||'open'}));
-   const items=(rewards.data??[]).filter(x=>r==='parent'||x.active).map(x=>({id:x.id,title:x.title,points:0,cost:x.cost,active:x.active}));
+   const items=(rewards.data??[]).filter(x=>r==='parent'||x.active).map(x=>({id:x.id,title:x.title,points:0,cost:x.cost,gameMinutes:x.game_minutes??undefined,active:x.active}));
    if(serial!==fetchSerial.current||currentUser.current!==uid)return;
    setData(previous=>({weekly,worldPoints:lifetime,worldNumber:world.data?.[0]?.active_world===4?4:world.data?.[0]?.active_world===3?3:world.data?.[0]?.active_world===2?2:1,balance:Number(totals.balance||0),earned,spent,deducted,spiritualPoints,daily,dailyTemplates,tasks:taskItems,rewards:items,proposals:proposals.data??[],spiritual:spiritual.data??[],behavior:behaviors.data??[],rewardRequests:requests.data??[],pendingSpiritual:extra.data??[],activity:sub.data??[],dailyDone:done.data??[],pendingPlaytime:playtime.error?previous.pendingPlaytime:playtime.data??[],pendingMeals:meals.error?previous.pendingMeals:meals.data??[],choreDecisions:decisionQueue.error?previous.choreDecisions:Array.isArray(decisionQueue.data)?decisionQueue.data:[]}));
    const childLabel=profile.data?.display_name||'Илья';
