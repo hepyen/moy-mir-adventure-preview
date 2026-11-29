@@ -1,14 +1,14 @@
 {
-  "version": "5.6.8",
-  "title": "Мой мир 5.6.8 · Покупка игрового времени",
+  "version": "5.6.9",
+  "title": "Мой мир 5.6.9 · Громкий будильник",
   "notes": [
-    "Покупка 10–60 минут: 2 балла за минуту, только после одобрения родителя.",
-    "Запросы, отказ и начисление минут синхронизируются между устройствами.",
-    "Новый удалённый будильник требует установки Android 4.4.6."
+    "Удалённый будильник: быстрый набор громкости через динамик.",
+    "Нативное воспроизведение при резервной доставке.",
+    "Для исправления громкости установите Android 4.4.7."
   ],
-  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.6.8/MOY_MIR_5.6.8_OTA.zip",
-  "sha256": "603a8cfbfdc514e960f1b59d900de5f003356ddfd0dd3c0ca09843413b5265a4",
+  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.6.9/MOY_MIR_5.6.9_OTA.zip",
+  "sha256": "bd63622e6d27897817e894187e7fe84e3d58c848203cd89e6f87e96f81de4803",
   "nativeBaseVersion": "3.3.0",
   "required": true,
-  "apkUrl": "https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.4.6.html"
+  "apkUrl": "https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.4.7.html"
 }

@@ -25,7 +25,7 @@ public class MiroAlarmPlugin extends Plugin {
     private JSObject status(){
         android.content.SharedPreferences p=MiroAlarmScheduler.prefs(getContext());
         JSObject s=new JSObject();
-        s.put("featureVersion",4460);
+        s.put("featureVersion",4470);
         s.put("enabled",p.getBoolean("enabled",false));
         s.put("hour",p.getInt("hour",7));s.put("minute",p.getInt("minute",0));
         s.put("days",p.getInt("days",31));s.put("tone",p.getString("tone","sunrise"));
@@ -47,6 +47,19 @@ public class MiroAlarmPlugin extends Plugin {
         try{com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnCompleteListener(t->{if(!t.isSuccessful()){call.reject("Firebase registration failed");return;}getContext().getSharedPreferences("remote_wake",0).edit().putString("child",child).putString("device",device).apply();JSObject out=new JSObject();out.put("token",t.getResult());call.resolve(out);});}catch(Exception e){call.reject("Firebase unavailable",e);}
     }
     @PluginMethod public void getState(PluginCall call){call.resolve(status());}
+    @PluginMethod public void playRemoteAlarm(PluginCall call){
+        if(getContext().getSharedPreferences("remote_wake",0).getString("child","").isEmpty()){call.reject("Подключите будильник ребёнка");return;}
+        String id=call.getString("id","");
+        if(!id.matches("[a-fA-F0-9-]{36}")){call.reject("Invalid wake request");return;}
+        try{
+            ContextCompat.startForegroundService(getContext(),new Intent(getContext(),RemoteWakeService.class).putExtra("id",id).putExtra("local_only",true));
+            call.resolve();
+        }catch(Exception e){call.reject("Не удалось запустить системный будильник",e);}
+    }
+    @PluginMethod public void stopRemoteAlarm(PluginCall call){
+        getContext().stopService(new Intent(getContext(),RemoteWakeService.class));call.resolve();
+    }
+
     @PluginMethod public void syncLessons(PluginCall call){
         JSArray lessons=call.getArray("lessons");
         if(lessons==null||lessons.length()>100){call.reject("Некорректное школьное расписание");return;}
