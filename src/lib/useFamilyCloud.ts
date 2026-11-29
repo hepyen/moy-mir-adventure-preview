@@ -62,7 +62,7 @@ export function useFamilyCloud(){
      supabase.from('child_task_proposals').select('id,title,proposed_points,approved_points,status').eq('family_id',fid).eq('child_id',child),
      supabase.from('child_world_progress').select('active_world').eq('family_id',fid).eq('child_id',child),
      supabase.from('family_child_profiles').select('display_name').eq('family_id',fid).eq('child_id',child).maybeSingle(),
-     r==='parent'?supabase.from('moymir_playtime_sessions').select('id,minutes,status').eq('family_id',fid).eq('child_id',child).eq('status','pending'):noRows,
+     r==='parent'?supabase.from('moymir_playtime_sessions').select('id,minutes,status,game').eq('family_id',fid).eq('child_id',child).eq('status','pending'):noRows,
      r==='parent'?supabase.from('moymir_health_meal_requests').select('id,suggestion,status').eq('family_id',fid).eq('child_id',child).eq('status','pending'):noRows,
      r==='parent'?supabase.rpc('pending_daily_chore_decisions',{p_family:fid,p_child:child}):noRows,
      supabase.rpc('daily_chore_parent_decisions',{p_family:fid,p_child:child})

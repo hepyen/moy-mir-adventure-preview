@@ -64,7 +64,7 @@ export function ParentApprovals({cloud,onOpen}:{cloud:Cloud;onOpen:(destination:
    decision:approve=>cloud.rpc('review_spiritual_points_request',{p_request:row.id,p_approve:approve,p_points:approve?row.proposed_points:null}),
   })),
   ...cloud.pendingPlaytime.filter(row=>row.status==='pending').map((row):Approval=>({
-   kind:'playtime',id:row.id,title:row.minutes+' мин PlayStation',detail:'Запрос игрового времени',
+   kind:'playtime',id:row.id,title:row.minutes+' мин '+(row.game||'PlayStation'),detail:'Разрешение играть · время из копилки',
    decision:approve=>cloud.rpc('moymir_playtime_review',{p_id:row.id,p_approve:approve}),
   })),
   ...cloud.pendingMeals.filter(row=>row.status==='pending').map((row):Approval=>({

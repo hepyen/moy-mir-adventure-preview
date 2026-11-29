@@ -188,7 +188,7 @@ function StoreRewardButton({cloud,item,reserved}:{cloud:Cloud;item:CloudItem;res
   catch(e){const raw=e instanceof Error?e.message:'Не удалось оформить подарок';setWarning(gift&&(/уже активировал|once|duplicate|unique/i).test(raw)?'🎮 Ты уже активировал 30 минут PlayStation сегодня. Дождись завтра.':raw)}
   finally{setBusy(false)}
  }
- return <span className="mw-cloud-action mw-gift-purchase"><button type="button" disabled={disabled} onClick={()=>void order()}>{busy?'Отправляем…':claimed?'🎮 Заказать снова':pending?'Ожидает родителя':'Заказать'}</button>
+ return <span className="mw-cloud-action mw-gift-purchase"><button type="button" disabled={disabled} onClick={()=>void order()}>{busy?'Отправляем…':claimed?'🎮 Заказать снова':pending?'Ожидает родителя':gift?'Попросить купить время':'Заказать'}</button>
  {gift&&<small className="mw-gift-daily-note">{claimed?'Сегодня подарок уже запрошен · повтор завтра':'Один подарок на 30 минут в день · время копится'}</small>}
  {warning&&<small className="mw-gift-warning" role="alert">{warning}</small>}{success&&<small className="mw-gift-success" role="status">{success}</small>}</span>
 }
