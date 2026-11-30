@@ -1,5 +1,6 @@
 import {LearningAdventures} from '../education/LearningAdventures';
 import {BackpackAssistant} from './BackpackAssistant';
+import {BiologySection} from '../biology/BiologySection';
 import {GeographySection} from '../geography/GeographyGame';
 import {EnglishTutorEntry} from '../english/EnglishTutor';
 import {SubjectTutorsEntry} from '../subjects/SubjectTutors';
@@ -34,6 +35,7 @@ export function SchoolHub({cloud,school,reminders,onAskMiro,section="schedule"}:
 </>}
  {section==="tutors"&&<> <EnglishTutorEntry cloud={cloud}/>
  <SubjectTutorsEntry cloud={cloud}/>
+ <BiologySection cloud={cloud}/>
  <GeographySection cloud={cloud}/>
  <section className="mw-panel school-card"><h3>🤖 Миро помогает учиться</h3><p className="school-help">Миро объясняет испанские слова, дроби, биологию и помогает разобраться с задачами. Ответы нейросети нужно проверять.</p><button className="school-ask" onClick={()=>onAskMiro('Привет, Миро! Помоги мне с домашними заданиями на сегодня. Объясняй доступно и помогай научиться решать самому.')}>Открыть Миро и спросить об уроках</button></section>
 </>}

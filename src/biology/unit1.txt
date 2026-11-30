@@ -1,0 +1,120 @@
+1|1|¿Cuál es la unidad básica de la vida?|La célula|El tejido|El órgano|El átomo|Клетка — основная структурная и функциональная единица жизни.
+1|1|¿Qué tienen en común todos los seres vivos?|Están formados por células|Tienen pulmones|Tienen cloroplastos|Son pluricelulares|Все живые организмы состоят из клеток.
+1|1|¿Qué significa LUCA?|Último antepasado común universal|Primera planta terrestre|Último animal marino|Una molécula de glucosa|LUCA — последний универсальный общий предок.
+1|1|¿Qué describe la hipótesis de la sopa primordial?|Acumulación de moléculas orgánicas en el mar primitivo|Formación de los mamíferos|Origen de las montañas|Dispersión de semillas|Первичный бульон — гипотеза о накоплении органических молекул.
+1|1|¿Qué células aparecieron antes según el esquema?|Procariotas|Eucariotas animales|Eucariotas vegetales|Neuronas|Прокариотические клетки появились раньше эукариотических.
+1|1|¿Qué son los bioelementos?|Elementos químicos de los seres vivos|Órganos microscópicos|Tipos de tejidos|Células reproductoras|Биоэлементы — химические элементы живых организмов.
+1|1|¿Cuál es un bioelemento primario?|Carbono|Hierro|Yodo|Flúor|Углерод относится к основным биоэлементам.
+1|1|¿Cuál es un oligoelemento del esquema?|Hierro|Carbono|Hidrógeno|Oxígeno|Железо необходимо в малых количествах.
+1|1|¿Qué biomolécula es inorgánica?|Agua|Proteína|Lípido|ADN|Вода — неорганическое вещество.
+1|1|¿Cuál es una biomolécula orgánica?|Glúcido|Agua|Sal mineral|Oxígeno|Углеводы относятся к органическим молекулам.
+1|1|¿Qué molécula contiene las instrucciones hereditarias?|ADN|Agua|Clorofila|Sal mineral|ДНК хранит наследственную информацию.
+1|1|¿Cómo se llaman las instrucciones contenidas en el ADN?|Genes|Tejidos|Órganos|Vacuolas|Гены — участки ДНК с наследственной информацией.
+1|1|¿Qué estructura regula la entrada y salida de sustancias?|Membrana plasmática|Ribosoma|Núcleo|Flagelo|Мембрана избирательно пропускает вещества.
+1|1|¿Dónde tienen lugar muchas reacciones del metabolismo?|Citoplasma|Pared celular|Flagelo|Cápside|В цитоплазме протекают многие реакции обмена веществ.
+1|1|¿Qué tres componentes aparecen en todas las células según el texto?|Membrana, citoplasma y ADN|Núcleo, cloroplasto y pared|Pared, flagelo y núcleo|Vacuola, mitocondria y cloroplasto|Общие компоненты — мембрана, цитоплазма и ДНК.
+1|1|¿Qué elemento pertenece al grupo primario C, H, O, N, P, S?|Fósforo|Cobre|Zinc|Yodo|Фосфор — один из шести основных элементов.
+1|1|¿Cuál es un bioelemento secundario?|Calcio|Carbono|Nitrógeno|Azufre|Кальций отнесён в учебнике к вторичным биоэлементам.
+1|1|¿Qué grupo incluye ADN y ARN?|Ácidos nucleicos|Sales minerales|Lípidos|Glúcidos|ДНК и РНК — нуклеиновые кислоты.
+1|1|¿Por qué crecer no basta para considerar vivo un cristal?|No está formado por células ni realiza todas las funciones vitales|No contiene ningún elemento químico|Todos los seres vivos son cristales|No tiene tamaño|Рост сам по себе не доказывает наличие жизни.
+1|1|¿Qué es el metabolismo?|Conjunto de reacciones químicas de un organismo|Solo el desplazamiento|Solo la reproducción|La clasificación de especies|Метаболизм — совокупность химических реакций организма.
+1|2|¿Qué distingue a una célula procariota?|No posee núcleo delimitado|No posee ADN|No posee membrana|Posee cloroplastos|У прокариот нет оформленного ядра.
+1|2|¿Dónde está el ADN de una bacteria?|En el citoplasma|En un núcleo delimitado|En los cloroplastos|En la pared celular|ДНК бактерий находится в цитоплазме.
+1|2|¿Qué caracteriza a una célula eucariota?|El ADN está dentro del núcleo|No contiene ADN|Carece de citoplasma|Solo tiene pared celular|У эукариот ДНК находится в ядре.
+1|2|¿Qué orgánulos fabrican proteínas?|Ribosomas|Vacuolas|Cloroplastos|Lisosomas|Рибосомы синтезируют белки.
+1|2|¿Qué orgánulo se relaciona con la producción de energía?|Mitocondria|Pared celular|Vacuola|Flagelo|Митохондрии участвуют в получении энергии.
+1|2|¿Qué orgánulo transporta y procesa sustancias mediante vesículas?|Aparato de Golgi|Flagelo|Pared celular|Clorofila|Аппарат Гольджи обрабатывает и транспортирует вещества.
+1|2|¿Qué orgánulo realiza la digestión intracelular según el texto?|Lisosoma|Cloroplasto|Ribosoma|Centriolo|Лизосомы участвуют во внутриклеточном пищеварении.
+1|2|¿Qué estructura participa en la división celular animal?|Centriolos|Cloroplastos|Pared de celulosa|Flagelos bacterianos|Центриоли участвуют в клеточном делении.
+1|2|¿De qué está formada principalmente la pared celular vegetal?|Celulosa|Quitina|ADN|Clorofila|Клеточная стенка растений содержит целлюлозу.
+1|2|¿Qué orgánulo vegetal realiza la fotosíntesis?|Cloroplasto|Lisosoma|Núcleo|Aparato de Golgi|Фотосинтез происходит в хлоропластах.
+1|2|¿Qué pigmento contienen los cloroplastos?|Clorofila|Hemoglobina|Quitina|Celulosa|Хлорофилл поглощает свет.
+1|2|¿Qué almacenan las vacuolas vegetales?|Agua y otras sustancias|Solo ADN|Solo proteínas de los ribosomas|Luz solar|Вакуоли запасают воду и другие вещества.
+1|2|¿Qué estructura permite desplazarse a algunas bacterias?|Flagelo|Núcleo|Cloroplasto|Vacuola|Жгутик помогает движению.
+1|2|¿Qué organismo es unicelular?|Paramecio|Roble|Gato|Helecho|Парамеция состоит из одной клетки.
+1|2|¿Qué hace la única célula de un organismo unicelular?|Realiza todas las funciones vitales|Solo se reproduce|Solo capta luz|Forma huesos|Одна клетка выполняет все жизненные функции.
+1|2|¿Qué forman las células especializadas al agruparse?|Tejidos|Dominios|Especies|Reinos|Специализированные клетки образуют ткани.
+1|2|¿Qué forman varios tejidos asociados?|Órganos|Genes|Virus|Dominios|Ткани образуют органы.
+1|2|¿Qué forman varios órganos que trabajan juntos?|Sistemas|Ribosomas|Moléculas|Especies|Органы объединяются в системы.
+1|2|¿Cuál es el orden de organización correcto?|Célula, tejido, órgano, sistema, organismo|Tejido, célula, sistema, órgano, organismo|Órgano, célula, tejido, organismo, sistema|Sistema, órgano, tejido, célula, organismo|От клетки к ткани, органу, системе и организму.
+1|2|¿Qué comparten la célula animal y la vegetal?|Núcleo y mitocondrias|Pared de celulosa|Cloroplastos|Ausencia de membrana|Обе эукариотические клетки имеют ядро и митохондрии.
+1|3|¿Cuáles son las tres funciones vitales?|Nutrición, relación y reproducción|Respiración, vuelo y digestión|Crecimiento, sueño y locomoción|Clasificación, evolución y extinción|Три функции: питание, взаимодействие и размножение.
+1|3|¿Qué permite la función de relación?|Captar estímulos y responder|Fabricar únicamente semillas|Clasificar especies|Producir exclusivamente ADN|Функция взаимодействия позволяет реагировать на раздражители.
+1|3|¿Qué es un estímulo?|Un cambio interno o externo que puede detectarse|Una célula sexual|Un tipo de hongo|Una categoría taxonómica|Раздражитель — воспринимаемое изменение.
+1|3|¿Qué sistemas coordinan la relación en animales?|Nervioso y hormonal|Óseo y digestivo solamente|Reproductor y circulatorio solamente|Radicular y vascular|Нервная и гормональная системы координируют реакции.
+1|3|¿Qué células forman la base del sistema nervioso?|Neuronas|Cloroplastos|Esporas|Gametas|Нейроны передают нервные импульсы.
+1|3|¿Qué regulan las fitohormonas?|Crecimiento y otros procesos vegetales|La formación de huesos animales|La clasificación taxonómica|La estructura de los virus|Фитогормоны регулируют процессы растений.
+1|3|¿Qué es un tropismo?|Crecimiento orientado por un estímulo|Movimiento reversible rápido sin crecimiento|Fusión de gametos|Tipo de nutrición|Тропизм — направленный рост под действием раздражителя.
+1|3|¿Qué es una nastia?|Movimiento reversible en respuesta a un estímulo|Formación de un nuevo reino|Crecimiento irreversible dirigido|Producción de esporas|Настия — обратимое движение растения.
+1|3|¿Qué ejemplo corresponde al fototropismo?|Tallo que crece hacia una ventana iluminada|Flor que se cierra de noche|Bacteria que se divide|Semilla transportada por viento|Фототропизм — рост в направлении света.
+1|3|¿Para qué sirve la nutrición?|Obtener nutrientes y energía|Solo formar gametos|Solo detectar luz|Clasificar seres vivos|Питание даёт вещества и энергию.
+1|3|¿Qué hacen los autótrofos fotosintéticos?|Fabrican materia orgánica usando la luz|Comen únicamente animales|Carecen de metabolismo|Se alimentan solo de cadáveres|Фотоавтотрофы создают органику за счёт света.
+1|3|¿Qué necesitan los heterótrofos?|Materia orgánica elaborada por otros organismos|Solo luz solar|Solo dióxido de carbono|Solo sales minerales|Гетеротрофы используют готовые органические вещества.
+1|3|¿Qué come un herbívoro?|Vegetales|Solo animales|Solo cadáveres|Únicamente minerales|Травоядные питаются растениями.
+1|3|¿Qué come un omnívoro?|Animales y vegetales|Solo plantas|Solo hongos|Solo animales|Всеядные едят животную и растительную пищу.
+1|3|¿Qué hace un depredador?|Busca y captura presas|Se alimenta solo de restos vegetales|Realiza fotosíntesis|Produce esporas|Хищник ловит добычу.
+1|3|¿Qué es un carroñero?|Animal que come cadáveres o despojos|Planta que fabrica glucosa|Animal que come solo hierba|Bacteria sin ADN|Падальщик питается останками животных.
+1|3|¿Qué hacen los saprófitos?|Descomponen restos orgánicos|Solo capturan presas vivas|Fabrican polen|No obtienen nutrientes|Сапротрофы используют и разлагают органические остатки.
+1|3|¿Qué distingue la reproducción asexual?|No intervienen gametos|Siempre hay fecundación|Requiere dos gametos|Solo ocurre en mamíferos|Бесполое размножение обходится без гамет.
+1|3|¿Qué se forma al fusionarse los gametos?|Cigoto|Esporangio|Cloroplasto|Tejido óseo|При слиянии гамет образуется зигота.
+1|3|¿Qué caracteriza al desarrollo ovíparo?|El embrión se desarrolla en un huevo puesto por la hembra|El embrión recibe alimento del cuerpo materno hasta nacer|No existe embrión|No hay reproducción sexual|У яйцекладущих зародыш развивается в отложенном яйце.
+1|4|¿Qué caracteriza a un animal vivíparo?|El embrión se desarrolla y se alimenta dentro de la madre|Siempre pone huevos externos|Se reproduce por esporas|Carece de fecundación|У живородящих зародыш развивается и питается в организме матери.
+1|4|¿Qué ocurre en un ovovivíparo?|El huevo permanece dentro de la hembra hasta eclosionar|El huevo se deposita siempre fuera|No se forma huevo|La cría nace de una espora|У яйцеживородящих яйцо развивается внутри матери.
+1|4|¿Qué estructura usa la fresa para reproducirse asexualmente?|Estolones|Tubérculos|Bulbos|Semillas únicamente|Земляника размножается усами.
+1|4|¿Qué estructura usa la patata para reproducirse asexualmente?|Tubérculos|Estolones|Bulbos|Esporangios|Картофель размножается клубнями.
+1|4|¿Qué estructura usa la cebolla para multiplicarse asexualmente?|Bulbo|Rizoma|Estolón|Fruto|Лук размножается луковицами.
+1|4|¿Qué estructura usa el lirio en el ejemplo del libro?|Rizoma|Tubérculo|Estolón|Cápside|У ириса приведён пример корневища.
+1|4|¿Qué son las mutaciones?|Cambios en el material genético|Movimientos hacia la luz|Tipos de tejidos|Grupos de especies|Мутации — изменения генетического материала.
+1|4|¿Qué favorece la selección natural según el texto?|La reproducción de individuos con caracteres ventajosos en su entorno|Que todos los individuos sean idénticos|Que los organismos elijan sus mutaciones|Que no exista herencia|Естественный отбор связан с различиями в выживании и размножении.
+1|4|¿Qué ejemplo representa mimetismo?|Insecto palo que parece una rama|Ave que migra|Cactus que almacena agua|Raíz que absorbe sales|Палочник имитирует ветку.
+1|4|¿Qué ejemplo representa camuflaje?|Rana de color parecido al musgo|Patata con tubérculos|Ave que pone huevos|Hongo con micelio|Маскировка помогает сливаться с окружением.
+1|4|¿Por qué migran muchas aves?|Para buscar alimento, reproducción o climas favorables|Para fabricar clorofila|Para formar tejidos nuevos|Para perder sus genes|Миграция помогает найти пищу и подходящие условия.
+1|4|¿Qué adaptación del cactus reduce la pérdida de agua?|Hojas transformadas en espinas|Hojas muy grandes y finas|Ausencia de tallo|Raíces sin función|Колючки уменьшают потерю воды.
+1|4|¿Qué almacenan los tallos engrosados del cactus?|Agua|Polen únicamente|Esporas de hongos|Oxígeno exclusivamente|Утолщённые стебли запасают воду.
+1|4|¿Por qué trepan algunas plantas por los árboles?|Para captar más luz|Para obtener gametos de animales|Para evitar toda fotosíntesis|Para convertirse en hongos|Лианы поднимаются к свету.
+1|4|¿Qué obtienen las plantas carnívoras de los insectos en suelos pobres?|Nutrientes como el nitrógeno|Toda su luz solar|Cloroplastos|Semillas de la presa|Насекомые дают дополнительные минеральные вещества.
+1|4|¿Qué incluye la biodiversidad?|Diversidad de especies, ecosistemas y genes|Solo animales grandes|Solo plantas de un bosque|Solo microorganismos|Биоразнообразие включает виды, экосистемы и гены.
+1|4|¿Qué actividad amenaza la biodiversidad?|Destrucción de hábitats|Protección de bosques|Restauración de ecosistemas|Conservación de especies|Разрушение мест обитания угрожает биоразнообразию.
+1|4|¿Qué es un endemismo?|Especie restringida a una región|Especie presente en todo el planeta|Animal doméstico cualquiera|Un tipo de célula|Эндемик обитает в ограниченном регионе.
+1|4|¿Qué estudia la taxonomía?|La clasificación biológica|La composición de rocas|El movimiento de planetas|El tiempo meteorológico|Таксономия изучает классификацию организмов.
+1|4|¿Cuál es la categoría taxonómica más amplia del esquema?|Dominio|Especie|Género|Familia|Домен — самая широкая категория схемы.
+1|5|¿Qué agrupa especies con características comunes?|Género|Tejido|Órgano|Célula|Род объединяет близкие виды.
+1|5|¿Qué agrupa varios géneros?|Familia|Especie|Célula|Organismo|Семейство объединяет роды.
+1|5|¿Qué agrupa varias familias?|Orden|Especie|Género|Dominio directamente|Отряд объединяет семейства.
+1|5|¿Cómo se escribe correctamente el nombre científico humano?|Homo sapiens|homo Sapiens|HOMO SAPIENS|Sapiens homo|Род пишется с прописной буквы, видовой эпитет — со строчной.
+1|5|¿Quién ideó la nomenclatura binomial citada?|Carlos Linneo|Charles Darwin|Alfred Wallace|Stefano Mancuso|Двоичную номенклатуру систематизировал Линней.
+1|5|¿Cuáles son los tres dominios del libro?|Bacteria, Archaea y Eukarya|Animalia, Plantae y Fungi|Virus, hongos y plantas|Mamíferos, aves y peces|В учебнике выделены три домена.
+1|5|¿A qué reino pertenecen las levaduras?|Fungi|Animalia|Plantae|Bacteria|Дрожжи относятся к грибам.
+1|5|¿A qué reino pertenecen los protozoos según el libro?|Protista|Animalia|Plantae|Archaea|По схеме учебника простейшие — протисты.
+1|5|¿Qué caracteriza al reino Animalia?|Eucariotas pluricelulares heterótrofos|Procariotas fotosintéticos|Eucariotas autótrofos con pared de celulosa|Virus acelulares|Животные — многоклеточные гетеротрофные эукариоты.
+1|5|¿Qué caracteriza a las cianobacterias?|Son procariotas fotosintéticas que producen oxígeno|Son hongos pluricelulares|Son animales microscópicos|Son virus con cloroplastos|Цианобактерии фотосинтезируют и выделяют кислород.
+1|5|¿Cómo se llama una bacteria con forma de bastón?|Bacilo|Coco|Vibrio|Espiroqueta|Бацилла имеет палочковидную форму.
+1|5|¿Qué son los estafilococos?|Cocos agrupados en racimos|Bacilos aislados|Virus de ARN|Algas rojas|Стафилококки образуют скопления наподобие гроздей.
+1|5|¿Qué organismos incluyen muchas especies extremófilas?|Arqueas|Mamíferos|Helechos|Aves|Многие археи живут в экстремальных условиях.
+1|5|¿Cómo se desplaza el paramecio?|Mediante cilios|Mediante patas|Mediante raíces|Mediante esporas|Парамеция движется ресничками.
+1|5|¿Cómo se desplaza la ameba?|Mediante pseudópodos|Mediante aletas|Mediante cloroplastos|Mediante semillas|Амёба движется ложноножками.
+1|5|¿Qué protozoo causa la malaria?|Plasmodium|Paramecium|Volvox|Saccharomyces|Малярию вызывает плазмодий.
+1|5|¿Qué hongo se usa para fermentar la masa del pan?|Saccharomyces cerevisiae|Plasmodium|Amanita muscaria|Chlamydomonas|Пекарские дрожжи вызывают брожение.
+1|5|¿Qué se obtiene de Penicillium según el libro?|Penicilina|Clorofila|Celulosa|Polen|Из Penicillium получают пенициллин.
+1|5|¿Qué estructura proteica rodea el material genético de un virus?|Cápside|Núcleo|Mitocondria|Pared de celulosa|Капсид — белковая оболочка вируса.
+1|5|¿Por qué necesitan los virus una célula hospedadora?|Carecen de metabolismo propio para reproducirse|Poseen todos los orgánulos|Son plantas autótrofas|Se reproducen por semillas|Вирусы используют клеточные механизмы хозяина.
+1|5|¿Qué estructura permite moverse al tripanosoma?|Flagelo|Pseudópodos|Raíz|Aletas|Трипаносома движется жгутиком.
+1|5|¿Qué son las diatomeas?|Algas microscópicas con pared impregnada de sílice|Hongos de pan|Virus de ADN|Bacterias en racimos|Диатомовые водоросли имеют кремнезёмную оболочку.
+1|5|¿Qué ácido nucleico puede contener un virus?|ADN o ARN|Solo celulosa|Solo clorofila|Solo almidón|Генетический материал вируса — ДНК или РНК.
+1|5|¿Qué microscopio permite observar el interior celular con gran resolución?|Electrónico de transmisión|Lupa simple|Óptico sin objetivo|Electrónico de barrido superficial|Просвечивающий электронный микроскоп показывает внутренние структуры.
+1|5|¿Qué microscopio muestra la superficie con aspecto tridimensional?|Electrónico de barrido|Óptico simple|Electrónico de transmisión|Telescopio|Сканирующий электронный микроскоп показывает поверхность.
+1|5|¿Cómo se calculan los aumentos totales de un microscopio óptico?|Multiplicando ocular por objetivo|Sumando ocular y objetivo|Restando el objetivo del ocular|Dividiendo ocular por objetivo|Общее увеличение — произведение увеличений окуляра и объектива.
+1|5|¿Qué pieza regula la cantidad de luz en el microscopio?|Diafragma|Ocular|Pinzas|Tubo|Диафрагма регулирует поток света.
+1|5|¿Qué pieza sostiene la preparación microscópica?|Platina|Ocular|Diafragma|Tubo|Предметный столик поддерживает препарат.
+1|5|¿Qué lente se utiliza directamente para mirar?|Ocular|Condensador|Objetivo exclusivamente|Espejo|Окуляр — линза, в которую смотрят.
+1|5|¿Qué organismos son los mohos del pan?|Hongos pluricelulares|Virus|Algas verdes|Protozoos|Плесень — многоклеточные грибы.
+1|4|¿Qué categoría agrupa varios órdenes?|Clase|Género|Especie|Familia|Класс объединяет отряды.
+1|4|¿Qué es una especie según la definición escolar?|Individuos que pueden reproducirse entre sí y tener descendencia fértil|Todos los organismos del mismo color|Todas las células de un órgano|Cualquier conjunto de animales|В школьном определении особи вида дают плодовитое потомство.
+1|4|¿Qué valor de la biodiversidad se relaciona con medicamentos y agricultura?|Económico|Taxonómico|Luminoso|Reproductor|Экономическая ценность включает ресурсы и лекарства.
+1|4|¿Qué valor de la biodiversidad se refiere a la interdependencia de organismos?|Ecológico|Estético únicamente|Mecánico|Microscópico|Экологическая ценность связана с взаимозависимостью организмов.
+1|4|¿Qué valor se relaciona con la información hereditaria de las especies?|Genético|Recreativo exclusivamente|Óptico|Hormonal|Генетическая ценность — разнообразие наследственной информации.
+1|4|¿Qué naturalistas aparecen asociados a la selección natural?|Darwin y Wallace|Linneo y Mancuso|Newton y Galileo|Pasteur y Mendel|В учебнике теория отбора связана с Дарвином и Уоллесом.
+1|4|¿Qué lugar visitó Darwin a bordo del Beagle según el texto?|Islas Galápagos|Sierra de las Nieves|Río Tinto|Sierra Morena|Наблюдения Дарвина на Галапагосах упомянуты в учебнике.
+1|3|¿Cuál es un ejemplo de nastia?|Flor que se abre o se cierra al cambiar la luz|Tallo que crece hacia la ventana|Raíz que crece hacia abajo|Formación de un cigoto|Открывание и закрывание цветка — обратимое движение.
+1|3|¿Qué ventaja tiene la reproducción sexual frente a la asexual?|Genera mayor variabilidad genética|Produce siempre clones idénticos|No requiere gametos|No transmite ADN|Половое размножение способствует генетическому разнообразию.
+1|3|¿Qué proceso aumenta el número de células del cigoto?|Divisiones celulares|Polinización|Fotosíntesis|Clasificación|Зигота делится, образуя зародыш.

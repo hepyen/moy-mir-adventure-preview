@@ -1,13 +1,13 @@
 {
-  "version": "5.6.9",
-  "title": "Мой мир 5.6.9 · Громкий будильник",
+  "version": "5.7.0",
+  "title": "Мой мир 5.7.0 · Биология",
   "notes": [
-    "Удалённый будильник: быстрый набор громкости через динамик.",
-    "Нативное воспроизведение при резервной доставке.",
-    "Для исправления громкости установите Android 4.4.7."
+    "240 вопросов по главам Los seres vivos и Hongos, algas y plantas.",
+    "11 блоков, учебный режим с пояснениями на русском и пробный экзамен.",
+    "Вопросы и варианты ответов перемешиваются; повторное прохождение с нуля."
   ],
-  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.6.9/MOY_MIR_5.6.9_OTA.zip",
-  "sha256": "bd63622e6d27897817e894187e7fe84e3d58c848203cd89e6f87e96f81de4803",
+  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.7.0/MOY_MIR_5.7.0_OTA.zip",
+  "sha256": "576079790941d6ae2b0680177575f17505a9964dfe1684c70509f1c6c07206ac",
   "nativeBaseVersion": "3.3.0",
   "required": true,
   "apkUrl": "https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.4.7.html"

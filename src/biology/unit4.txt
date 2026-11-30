@@ -1,0 +1,120 @@
+4|1|¿A qué reino pertenecen los hongos?|Fungi|Plantae|Animalia|Bacteria|Грибы относятся к царству Fungi.
+4|1|¿Cómo se nutren los hongos?|Son heterótrofos|Todos hacen fotosíntesis|Solo absorben luz|Fabrican glucosa a partir de CO₂|Грибы используют готовые органические вещества.
+4|1|¿Qué hongo es unicelular?|Levadura|Champiñón|Níscalo|Moho del pan|Дрожжи — одноклеточные грибы.
+4|1|¿Qué es el micelio?|Red de hifas que constituye el cuerpo del hongo|La semilla de una planta|La parte superior de una hoja|Un tipo de polen|Мицелий — сеть грибных нитей.
+4|1|¿Cómo se llaman los filamentos de los hongos?|Hifas|Raíces|Estambres|Cilios|Гифы — нитевидные структуры гриба.
+4|1|¿Qué sustancia forma la pared celular de los hongos?|Quitina|Celulosa principalmente|Clorofila|Hemoglobina|Клеточные стенки грибов содержат хитин.
+4|1|¿Qué es el carpóforo?|El cuerpo fructífero que produce esporas|Una raíz de helecho|Una célula bacteriana|Un vaso conductor|Карпофор — плодовое тело гриба.
+4|1|¿Dónde se encuentran las laminillas de una seta típica?|Debajo del sombrero|En el interior de la raíz|En la punta de una hoja|Dentro del polen|Пластинки расположены под шляпкой.
+4|1|¿Qué función tienen las esporas de los hongos?|Reproducción y dispersión|Fotosíntesis|Transporte de savia|Captación de luz mediante clorofila|Споры служат для размножения и распространения.
+4|1|¿Qué ocurre al germinar una espora de hongo?|Se desarrollan hifas|Aparece una flor|Se forma un fruto con semillas|Se produce un estambre|При прорастании споры образуются гифы.
+4|1|¿De qué se alimentan los hongos saprófitos?|Materia orgánica en descomposición|Luz solar exclusivamente|Solo rocas|Solo animales vivos|Сапротрофные грибы разлагают органические остатки.
+4|1|¿Para qué segregan enzimas los hongos saprófitos?|Para descomponer materia orgánica y absorber nutrientes|Para fabricar clorofila|Para formar frutos vegetales|Para producir savia bruta|Ферменты расщепляют органику до усваиваемых веществ.
+4|1|¿Qué es una micorriza?|Asociación simbiótica entre un hongo y raíces vegetales|Una espora de musgo|Un virus vegetal|Una hoja modificada|Микориза — симбиоз гриба и корней растения.
+4|1|¿Qué obtiene la planta de una micorriza?|Mejor absorción de nutrientes del suelo|Gametos de animales|Un sombrero de seta|Clorofila del hongo|Микориза улучшает поглощение питательных веществ.
+4|1|¿Qué hacen los hongos parásitos?|Obtienen alimento de un huésped al que perjudican|Solo descomponen hojas muertas|Siempre realizan fotosíntesis|Fabrican semillas|Паразитические грибы питаются за счёт хозяина.
+4|1|¿Cómo se llaman las infecciones causadas por hongos?|Micosis|Tropismos|Micorrizas|Nastias|Микозы — грибковые заболевания.
+4|1|¿Qué organismo causa la candidiasis citada?|Candida albicans|Volvox|Pinus pinea|Ulva lactuca|Кандидоз вызывает гриб Candida albicans.
+4|1|¿Qué seta aparece como venenosa en el libro?|Amanita muscaria|Boletus edulis|Pleurotus ostreatus|Cantharellus cibarius|Мухомор в учебнике указан как ядовитый; по рисунку грибы для еды не определяют.
+4|1|¿Qué es la volva de algunas setas?|Envoltura situada en la base del pie|El pigmento de la hoja|Una raíz principal|Una espora de alga|Вольва — оболочка у основания ножки.
+4|1|¿Qué forma la huella de una seta sobre cartulina?|Esporas liberadas por el sombrero|Semillas de la seta|Granos de polen|Sales del suelo únicamente|Споровый отпечаток образован выпавшими спорами.
+4|2|¿Cómo se nutren las algas fotosintéticas?|Fabrican materia orgánica usando la luz|Comen solo animales|Absorben únicamente restos muertos|Carecen de metabolismo|Фотосинтезирующие водоросли создают органику.
+4|2|¿Qué tipos de organización presentan las algas según el libro?|Unicelular y pluricelular|Solo pluricelular|Solo acelular|Solo procariota|Водоросли бывают одно- и многоклеточными.
+4|2|¿A qué reino asigna el libro las algas?|Protista|Animalia|Fungi|Archaea|В школьной классификации учебника водоросли отнесены к протистам.
+4|2|¿Qué es el fitoplancton?|Organismos fotosintéticos que flotan en el agua|Raíces de árboles|Hongos de suelo seco|Semillas del viento|Фитопланктон — дрейфующие фотосинтезирующие организмы.
+4|2|¿Qué alga forma colonias en el ejemplo del texto?|Volvox|Pinus|Candida|Amanita|Вольвокс образует колонии.
+4|2|¿Cómo se llama el cuerpo sencillo de las algas pluricelulares?|Talo|Carpelo|Micelio|Fruto|Таллом — тело водоросли без настоящих органов.
+4|2|¿Qué parte del talo se parece a una raíz?|Rizoides|Filoides|Cauloide|Estigma|Ризоиды напоминают корни.
+4|2|¿Qué parte del talo se parece a un tallo?|Cauloide|Rizoides|Filoides|Antera|Каулоид напоминает стебель.
+4|2|¿Qué estructuras del talo se parecen a hojas?|Filoides|Rizoides|Hifas|Esporangios|Филлоиды напоминают листья.
+4|2|¿Qué pigmento da color a las algas verdes?|Clorofila|Quitina|Celulosa|ADN|Зелёный цвет обусловлен хлорофиллом.
+4|2|¿Qué algas pueden vivir donde la luz es muy tenue según el esquema?|Rojas|Verdes superficiales|Todas solo en tierra|Ninguna|Красные водоросли приспособлены к слабому освещению.
+4|2|¿A qué grupo pertenece el kelp del libro?|Algas pardas|Algas verdes|Hongos|Musgos|Келп относится к бурым водорослям.
+4|2|¿Qué es Ulva lactuca?|Un alga verde|Un hongo parásito|Una conífera|Un helecho|Ульва — зелёная водоросль.
+4|2|¿Qué organismos forman un liquen?|Un hongo y un alga o cianobacteria|Dos animales|Un musgo y un helecho|Dos plantas con flores|Лишайник — симбиотическая ассоциация гриба с водорослью или цианобактерией.
+4|2|¿Qué aporta el componente fotosintético al liquen?|Azúcares y otros nutrientes orgánicos|Semillas|Huesos|Quitina exclusivamente|Фотосинтезирующий партнёр снабжает гриб органикой.
+4|2|¿Qué aporta el hongo al liquen según el texto?|Ambiente húmedo y nutrientes minerales|Flores y frutos|Polen|Sistema nervioso|Гриб создаёт влажную среду и снабжает минералами.
+4|2|¿Dónde vive un liquen rupícola?|Sobre rocas|Dentro de semillas|En el intestino animal|Solo en agua profunda|Эпилитные лишайники растут на камнях.
+4|2|¿Dónde vive un liquen cortícola?|En la corteza de árboles|En el ovario de flores|En el mar profundo|En el interior de un fruto|Корковые лишайники растут на коре деревьев.
+4|2|¿Qué indican muchos líquenes sensibles en una zona?|Una calidad del aire relativamente buena|Siempre un suelo sin agua|Una alta concentración de contaminantes|La ausencia de árboles|Лишайники помогают оценивать загрязнение воздуха.
+4|2|¿Qué especie A–D del gráfico tolera más SO₂?|A|B|C|D|В графике вид A встречается даже при 40–50 мкг SO₂/м³.
+4|3|¿Qué caracteriza a las plantas según el libro?|Eucariotas pluricelulares autótrofas fotosintéticas|Procariotas heterótrofas|Virus acelulares|Hongos unicelulares|Растения — многоклеточные фотосинтезирующие эукариоты.
+4|3|¿Qué diferencia a las plantas vasculares?|Poseen vasos conductores|No tienen células|Todas producen frutos|Carecen de tejidos|Сосудистые растения имеют проводящие ткани.
+4|3|¿Qué grupo no posee vasos conductores?|Briofitas|Pteridofitas|Angiospermas|Gimnospermas|Мохообразные не имеют настоящих проводящих сосудов.
+4|3|¿Qué grupo vascular no produce semillas?|Pteridofitas|Angiospermas|Gimnospermas|Espermatofitas|Папоротникообразные размножаются спорами.
+4|3|¿Qué grupos forman las espermatofitas?|Gimnospermas y angiospermas|Musgos y líquenes|Hongos y algas|Helechos y musgos|Семенные растения включают голосеменные и покрытосеменные.
+4|3|¿Qué función tiene la raíz?|Fijar la planta y absorber agua y sales|Fabricar polen|Dispersar frutos por el viento|Producir pétalos|Корень закрепляет растение и поглощает воду и соли.
+4|3|¿Qué protege el extremo de la raíz?|Pilorriza|Corola|Antera|Estigma|Корневой чехлик защищает кончик корня.
+4|3|¿Qué estructuras absorben agua y sales del suelo?|Pelos radicales|Pétalos|Estambres|Esporas|Корневые волоски поглощают воду и соли.
+4|3|¿Qué transporta el xilema?|Savia bruta|Polen|Savia elaborada principalmente|Esporas|Ксилема проводит воду и минеральные соли.
+4|3|¿Qué transporta el floema?|Savia elaborada|Solo agua del suelo|Granos de polen|Oxígeno exclusivamente|Флоэма распределяет продукты фотосинтеза.
+4|3|¿De qué se compone la savia bruta?|Agua y sales minerales|Solo azúcares|Polen y semillas|Quitina y proteínas|Сырой сок состоит из воды и минеральных солей.
+4|3|¿Cómo se llama la parte plana de la hoja?|Limbo|Peciolo|Estigma|Rizoma|Лимб — листовая пластинка.
+4|3|¿Qué une el limbo al tallo?|Peciolo|Antera|Ovario|Micelio|Черешок соединяет листовую пластинку со стеблем.
+4|3|¿Cómo se llama la cara inferior de la hoja?|Envés|Haz|Corola|Cáliz|Envés — нижняя сторона листа.
+4|3|¿Qué estructuras regulan el intercambio gaseoso de la hoja?|Estomas|Rizoides|Estambres|Micorrizas|Устьица регулируют газообмен.
+4|3|¿Qué es la transpiración vegetal?|Pérdida de agua en forma de vapor|Fusión de gametos|Formación de polen|Absorción de luz por las raíces|Транспирация — испарение воды растением.
+4|3|¿Dónde se realiza la fotosíntesis?|En los cloroplastos|En la cápside|En los lisosomas|En las anteras exclusivamente|Фотосинтез происходит в хлоропластах.
+4|3|¿Qué gas captan las plantas para la fotosíntesis?|Dióxido de carbono|Helio|Nitrógeno molecular exclusivamente|Oxígeno como único reactivo|Для фотосинтеза используется углекислый газ.
+4|3|¿Qué gas se libera durante la fotosíntesis?|Oxígeno|Helio|Metano|Nitrógeno exclusivamente|При фотосинтезе выделяется кислород.
+4|3|¿Qué sustancia de reserva fabrican las plantas?|Almidón|Quitina exclusivamente|Cápsides|Hemoglobina|Крахмал — запасной углевод растений.
+4|4|¿Qué tienen en común musgos y helechos?|Se reproducen por esporas|Producen frutos|Tienen flores|Producen semillas|Мхи и папоротники размножаются спорами.
+4|4|¿Por qué los musgos suelen ser pequeños?|Carecen de vasos conductores|Tienen raíces muy largas|Producen demasiadas semillas|No tienen células|Отсутствие сосудов ограничивает размеры мхов.
+4|4|¿Cómo se llaman las falsas raicillas de los musgos?|Rizoides|Estambres|Frondes|Peciolos|Ризоиды — корнеподобные структуры мхов.
+4|4|¿Qué contiene la cápsula de un musgo?|Esporas|Frutos|Piñones|Pétalos|В коробочке мха образуются споры.
+4|4|¿Qué necesita el gameto masculino del musgo para llegar al femenino?|Agua|Viento seco exclusivamente|Una abeja|Un tubo polínico|Гаметы мхов перемещаются в воде.
+4|4|¿Qué distingue a un helecho de un musgo?|Tiene vasos conductores y órganos verdaderos|Produce frutos carnosos|Es un hongo|No tiene hojas de ningún tipo|Папоротник имеет настоящие органы и сосудистые ткани.
+4|4|¿Cómo se llaman las hojas de los helechos?|Frondes|Pétalos|Filoides|Hifas|Вайи — листья папоротника.
+4|4|¿Qué es el rizoma de un helecho?|Tallo subterráneo horizontal|Una flor femenina|Una semilla|Un grano de polen|Корневище — горизонтальный подземный стебель.
+4|4|¿Dónde se sitúan los esporangios del helecho en el dibujo?|En el envés de las frondes|En los pétalos|En el fruto|En las anteras|Спорангии расположены на нижней стороне листа.
+4|4|¿Qué se desarrolla al germinar una espora de helecho?|Prótalo|Piña|Flor|Fruto|Из споры развивается заросток.
+4|4|¿Qué produce el prótalo?|Gametos|Piñones|Pétalos|Polen exclusivamente|Заросток образует половые клетки.
+4|4|¿Qué resulta de la fecundación del helecho?|Cigoto que origina un nuevo helecho|Una piña|Un fruto carnoso|Una levadura|Зигота развивается в новое растение.
+4|4|¿Qué órganos reproductores tienen las coníferas?|Conos|Frutos carnosos|Flores con pétalos vistosos|Cápsulas de musgo|У хвойных репродуктивные органы — шишки.
+4|4|¿Qué producen los conos masculinos del pino?|Polen|Frutos|Óvulos|Raíces|Мужские шишки образуют пыльцу.
+4|4|¿Qué contienen las escamas de los conos femeninos?|Óvulos desnudos|Pétalos|Anteras|Esporas de hongos|На чешуях женских шишек находятся семязачатки.
+4|4|¿Por qué las gimnospermas no forman frutos verdaderos?|Carecen de ovario|Carecen de ADN|Carecen de semillas|Carecen de vasos|У голосеменных нет завязи, из которой формируется плод.
+4|4|¿Cómo se transporta normalmente el polen del pino?|Por el viento|Por las raíces|Por el floema|Por los frutos|Пыльцу сосны переносит ветер.
+4|4|¿Qué son los piñones?|Semillas del pino|Frutos carnosos|Esporas de musgo|Gametos masculinos|Кедровые и сосновые орешки — семена сосен.
+4|4|¿Qué adaptación tienen muchas hojas de coníferas?|Forma de aguja o escama|Gran superficie fina sin protección|Ausencia total de cutícula|Forma de pétalo|Хвоя помогает уменьшать потерю воды.
+4|4|¿Qué significa hoja perenne?|Se renueva progresivamente sin perder toda la hoja a la vez|Cae toda en otoño necesariamente|No crece nunca|No realiza fotosíntesis|Вечнозелёные растения постепенно обновляют листья.
+4|5|¿Qué producen las angiospermas?|Flores, frutos y semillas|Solo esporas|Conos sin ovario únicamente|Hifas y micelio|Покрытосеменные образуют цветки, плоды и семена.
+4|5|¿Cuántos cotiledones tiene una monocotiledónea?|Uno|Dos|Tres|Ninguno|У однодольных одна семядоля.
+4|5|¿Cuántos cotiledones tiene una dicotiledónea?|Dos|Uno|Cuatro|Ninguno|У двудольных две семядоли.
+4|5|¿Qué órgano de la flor produce polen?|Estambre|Carpelo|Sépalo|Pétalo|Тычинка образует пыльцу.
+4|5|¿En qué parte del estambre se forma el polen?|Antera|Filamento|Estigma|Ovario|Пыльца образуется в пыльнике.
+4|5|¿Qué parte del carpelo recibe el polen?|Estigma|Ovario|Sépalo|Filamento|Рыльце пестика принимает пыльцу.
+4|5|¿Qué parte del carpelo contiene los óvulos?|Ovario|Antera|Pétalo|Cáliz|В завязи находятся семязачатки.
+4|5|¿Qué comunica el estigma con el ovario?|Estilo|Filamento|Raíz|Sépalo|Столбик соединяет рыльце и завязь.
+4|5|¿Qué forman los sépalos?|Cáliz|Corola|Estambre|Carpelo|Чашелистики образуют чашечку.
+4|5|¿Qué forman los pétalos?|Corola|Cáliz|Xilema|Micelio|Лепестки образуют венчик.
+4|5|¿Qué es una flor hermafrodita?|Tiene estambres y carpelos|Solo tiene estambres|Solo tiene carpelos|No posee órganos reproductores|Обоеполый цветок имеет тычинки и пестики.
+4|5|¿Qué es una flor completa según el esquema?|Posee las cuatro envolturas florales|Tiene solo pétalos|Tiene solo estambres|No tiene cáliz|Полный цветок имеет все четыре круга.
+4|5|¿Qué es la polinización?|Transporte del polen desde la antera al estigma|Fusión de gametos|Germinación de la semilla|Absorción de agua por la raíz|Опыление — перенос пыльцы на рыльце.
+4|5|¿Qué agente interviene en la polinización anemógama?|Viento|Insectos|Raíces|Hongos|Анемофилия — опыление ветром.
+4|5|¿Qué agente interviene en la polinización entomógama?|Insectos|Viento exclusivamente|Agua del suelo|Minerales|Энтомофилия — опыление насекомыми.
+4|5|¿Qué facilita la dispersión del coco?|Flotación en el agua|Ganchos en el pelo|Alas de papel|Esporas|Кокос распространяется водой.
+4|5|¿Qué permite dispersar la bardana?|Ganchos que se adhieren al pelo animal|Una raíz pivotante|Una flor sin polen|Un rizoma subterráneo|Крючки репейника цепляются за шерсть.
+4|5|¿Qué parte de la semilla dará origen a la raíz?|Radícula|Plúmula|Cubierta protectora|Corola|Зародышевый корешок даёт начало корню.
+4|5|¿Qué condiciones favorecen la germinación según el libro?|Humedad y temperatura adecuadas|Ausencia total de agua|Temperatura extrema siempre|Solo viento fuerte|Прорастание требует подходящих влажности и температуры.
+4|5|¿Qué conífera tiene copa de sombrilla y piñones comestibles según la clave?|Pinus pinea|Abies pinsapo|Picea abies|Pinus sylvestris|Пиния имеет зонтиковидную крону и съедобные семена.
+4|5|¿Qué es una flor unisexual femenina?|Posee carpelos pero no estambres funcionales|Posee solo estambres|Posee siempre ambos órganos|No tiene ningún órgano reproductor|Женский однополый цветок имеет пестики.
+4|5|¿Cómo se llama un conjunto de flores agrupadas en un eje común?|Inflorescencia|Micorriza|Rizoma|Cotiledón|Соцветие — группа цветков на общей оси.
+4|5|¿Qué tipo de inflorescencia presenta el girasol en el esquema?|Capítulo|Amento|Umbela|Espiga|У подсолнечника соцветие корзинка.
+4|5|¿Por qué las flores polinizadas por insectos suelen tener colores vivos?|Para atraer polinizadores|Para absorber agua por el suelo|Para impedir la fecundación|Para formar hifas|Яркие лепестки привлекают насекомых.
+4|5|¿Por qué las plantas anemógamas suelen producir mucho polen?|Para aumentar la probabilidad de que llegue a otra flor|Para fabricar raíces|Para evitar la dispersión|Para alimentar el micelio|Ветер переносит пыльцу случайно, поэтому её образуется много.
+4|5|¿Qué estructura permite al gameto masculino llegar al femenino sin nadar en agua externa?|Tubo polínico|Rizoide|Estoma|Micelio|Пыльцевая трубка позволяет доставить мужские гаметы.
+4|5|¿Qué agente dispersa el diente de león?|Viento|Pelo de animales exclusivamente|Agua exclusivamente|Raíces|Летучки одуванчика переносятся ветром.
+4|5|¿Qué estructura de la semilla protege frente a la deshidratación?|Cubierta protectora|Plúmula|Estigma|Antera|Семенная кожура защищает от высыхания.
+4|5|¿Qué parte embrionaria contiene el esbozo del tallo y las primeras hojitas?|Plúmula|Radícula|Cáliz|Volva|Плюмула — зародышевая почечка.
+4|5|¿Qué tipo de nerviación suele presentar el maíz?|Paralela|En red|Ausencia total de nervios|Solo circular|У кукурузы параллельное жилкование.
+4|5|¿Qué tipo de raíz suele presentar una dicotiledónea según el esquema?|Pivotante|Fasciculada|Rizoides exclusivamente|Sin raíz|У двудольных часто стержневая корневая система.
+4|6|¿Qué árbol proporciona corcho?|Alcornoque|Acebuche|Pino carrasco|Abedul|Пробку получают из коры пробкового дуба.
+4|6|¿Qué es el acebuche?|La variedad silvestre del olivo|Un hongo comestible|Un tipo de helecho|Una planta acuática|Дикая олива — acebuche.
+4|6|¿Qué fruto producen las encinas y los quejigos?|Bellotas|Piñones|Cocos|Esporas|Дубы образуют жёлуди.
+4|6|¿Qué adaptación ayuda al bosque mediterráneo a resistir el verano seco?|Raíces profundas y hojas coriáceas|Hojas grandes sin protección|Ausencia de raíces|Tallos sin vasos|Глубокие корни и плотные листья помогают переносить засуху.
+4|6|¿Qué peligro aumenta en verano por la sequía mediterránea?|Incendios forestales|Formación de glaciares|Aumento de nieve|Desaparición de la luz solar|Летняя засуха повышает риск пожаров.
+4|6|¿Qué pino ocupa suelos arenosos de Huelva y Doñana según el texto?|Pino piñonero|Pino silvestre exclusivamente|Pinsapo|Picea común|Сосна-пиния распространена на песчаных почвах Уэльвы.
+4|6|¿Qué conífera se adapta especialmente a la sequía según el libro?|Pino carrasco|Pinsapo|Picea común|Ginkgo|Алеппская сосна хорошо приспособлена к засухе.
+4|6|¿Dónde se encuentran pinsapos según el texto?|Sierras de Málaga y Cádiz|Solo en Doñana|En el océano Atlántico|Solo en el norte de Europa|Пихта испанская встречается в горах Малаги и Кадиса.
+4|6|¿Qué significa flora endémica?|Especies vegetales de distribución geográfica restringida|Plantas presentes en todos los continentes|Solo plantas cultivadas|Todos los hongos|Эндемичная флора ограничена определённой территорией.
