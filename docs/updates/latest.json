@@ -1,13 +1,13 @@
 {
-  "version": "5.7.0",
-  "title": "Мой мир 5.7.0 · Биология",
+  "version": "5.7.1",
+  "title": "Мой мир 5.7.1 · Миро: Энергорывок",
   "notes": [
-    "240 вопросов по главам Los seres vivos и Hongos, algas y plantas.",
-    "11 блоков, учебный режим с пояснениями на русском и пробный экзамен.",
-    "Вопросы и варианты ответов перемешиваются; повторное прохождение с нуля."
+    "Один активный робот во всех мирах, бесплатный выбор купленных корпусов.",
+    "Увеличенные 3D-модели роботов.",
+    "Мини-игра Энергорывок: 90 секунд, три жизни, монеты и усиленные прыжки."
   ],
-  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.7.0/MOY_MIR_5.7.0_OTA.zip",
-  "sha256": "576079790941d6ae2b0680177575f17505a9964dfe1684c70509f1c6c07206ac",
+  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.7.1/MOY_MIR_5.7.1_OTA.zip",
+  "sha256": "595a3f516995784bd707a836aa93e73f0a62f55d63e8ed2bca4ea8c6085fa4a0",
   "nativeBaseVersion": "3.3.0",
   "required": true,
   "apkUrl": "https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.4.7.html"

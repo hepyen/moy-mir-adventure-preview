@@ -39,14 +39,19 @@ export function ownedMechLooks(wardrobe:Wardrobe,saved:Record<string,Wardrobe>={
  const skins=Object.keys(MECH_MODELS).filter(id=>wardrobe.owned.includes(id)||wardrobe.skin===id)
  return skins.map(skin=>skin===wardrobe.skin?wardrobe:{...DEFAULT_WARDROBE,...saved[skin],skin,owned:wardrobe.owned})
 }
+export function activeMechLook(wardrobe:Wardrobe,saved:Record<string,Wardrobe>={}):Wardrobe|undefined{
+ const looks=ownedMechLooks(wardrobe,saved)
+ return looks.find(look=>look.skin===wardrobe.skin)||looks[0]
+}
 function WalkingMech({look,position,scale,index,total,span}:{look:Wardrobe;position:V;scale:number;index:number;total:number;span:number}){
  const ref=useRef<Group>(null)
  useFrame(({clock})=>{if(!ref.current)return;const phase=clock.elapsedTime*.65+index*1.3;const center=position[0]+(index-(total-1)/2)*span/total;const radius=Math.min(.48,span/total*.28);ref.current.position.set(center+Math.sin(phase)*radius,position[1],position[2]+Math.cos(phase)*.18);ref.current.rotation.y=Math.atan2(Math.cos(phase)*radius,-Math.sin(phase)*.18)})
  return <group name={'owned-'+look.skin} ref={ref} position={position} scale={scale} onClick={e=>{if(e.delta>8)return;e.stopPropagation();window.dispatchEvent(new Event('moymir-open-robot'))}}><MiroModel look={look} walking/></group>
 }
 export function RobotFleet({wardrobe,saved={},position=[0,.08,1.4],scale=.42,span=3.6}:{wardrobe:Wardrobe;saved?:Record<string,Wardrobe>;position?:V;scale?:number;span?:number}){
- const looks=ownedMechLooks(wardrobe,saved)
- return <>{looks.map((look,i)=><WalkingMech key={look.skin} look={look} position={position} scale={looks.length>2?scale*.8:scale} index={i} total={looks.length} span={span}/>)}{!MECH_MODELS[wardrobe.skin]&&(wardrobe.skin!=='skin-classic'||wardrobe.accessory!=='acc-none'||wardrobe.paint!=='paint-original')&&<group position={[-1.8,position[1],position[2]-.3]} scale={scale}><MiroModel look={wardrobe}/></group>}</>
+ const look=activeMechLook(wardrobe,saved)
+ const size=scale*1.65
+ return look?<WalkingMech key={look.skin} look={look} position={position} scale={size} index={0} total={1} span={span}/>:wardrobe.skin!=='skin-classic'||wardrobe.accessory!=='acc-none'||wardrobe.paint!=='paint-original'?<group position={position} scale={size}><MiroModel look={wardrobe}/></group>:null
 }
 export function MiroWorldActor(props:{position?:V;scale?:number;span?:number}){
  const {wardrobe,ready}=useMiroWardrobe(),scope=useContext(RoomCloudContext)
