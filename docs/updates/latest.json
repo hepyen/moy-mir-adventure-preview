@@ -1,13 +1,13 @@
 {
-  "version": "5.7.1",
-  "title": "Мой мир 5.7.1 · Миро: Энергорывок",
+  "version": "5.7.2",
+  "title": "Мой мир 5.7.2 · Аркада роботов",
   "notes": [
-    "Один активный робот во всех мирах, бесплатный выбор купленных корпусов.",
-    "Увеличенные 3D-модели роботов.",
-    "Мини-игра Энергорывок: 90 секунд, три жизни, монеты и усиленные прыжки."
+    "Энергорывок: монеты между препятствиями, постепенное усиление прыжка, платформы и ускорение.",
+    "Четыре новые игры: лабиринт, орбитальный патруль, ремонт станции и код Атласа.",
+    "Разные роботы из коллекции или один активный во всех играх."
   ],
-  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.7.1/MOY_MIR_5.7.1_OTA.zip",
-  "sha256": "595a3f516995784bd707a836aa93e73f0a62f55d63e8ed2bca4ea8c6085fa4a0",
+  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.7.2/MOY_MIR_5.7.2_OTA.zip",
+  "sha256": "7faabd1d6e9b6caaef29f319c1be2bd182fb15bf2a67a2cb99e8d9c8a101a506",
   "nativeBaseVersion": "3.3.0",
   "required": true,
   "apkUrl": "https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.4.7.html"
