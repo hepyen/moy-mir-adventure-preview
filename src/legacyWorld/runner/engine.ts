@@ -8,16 +8,16 @@ export const jumpBonus=(coins:number)=>Math.round((jumpPower(coins)**2/610**2-1)
 export function newRun():Run{return {time:0,distance:0,speed:210,y:0,vy:0,grounded:true,hearts:3,coins:0,score:0,boost:0,invulnerable:0,obstacles:[],platforms:[],tokens:[{x:230,y:GROUND-35,taken:false},{x:280,y:GROUND-60,taken:false},{x:330,y:GROUND-95,taken:false}],nextX:510,segment:0,done:false,won:false}}
 export function jump(s:Run){if(!s.done&&s.grounded){s.vy=jumpPower(s.coins);s.grounded=false;return true}return false}
 function spawn(s:Run,rng:()=>number){
- const x=s.nextX,platform=s.segment%3===2,h=platform?64+Math.min(60,s.time*.65):35+Math.floor(rng()*36),w=platform?Math.max(145,s.speed*.62):34+Math.floor(rng()*18);
- if(platform){s.platforms.push({x,w,h});if(s.segment%6===5)s.platforms.push({x:x+w+36,w:105,h:Math.min(145,h+35)})}
+ const x=s.nextX,sector=Math.min(3,1+Math.floor(s.time/30)),platform=sector===1?s.segment%4===3:s.segment%3===2,h=platform?55+Math.min(64,s.time*.75):30+sector*8+Math.floor(rng()*28),w=platform?Math.max(160,s.speed*.72):32+Math.floor(rng()*23);
+ if(platform){s.platforms.push({x,w,h});if(sector>1&&s.segment%2===0)s.platforms.push({x:x+w+Math.max(32,s.speed*.13),w:Math.max(110,s.speed*.30),h:Math.min(155,h+32)})}
  else s.obstacles.push({x,w,h,kind:Math.floor(rng()*3),hit:false});
  // Coins occupy a separate clear lane between structures; never directly over a barrier or platform.
- const end=x+w+(platform&&s.segment%6===5?141:0),start=end+72,spacing=Math.max(42,s.speed*.16);
+ const end=platform&&sector>1&&s.segment%2===0?x+w+Math.max(32,s.speed*.13)+Math.max(110,s.speed*.30):x+w,start=end+72,spacing=Math.max(42,s.speed*.16);
  const peak=jumpPower(s.coins)**2/3100,high=Math.min(214,55+peak*.68+s.time*.33);
  const patterns=[[34,60,95],[60,high*.72,high],[high,high*.72,42],[40,high,45],[high*.8,high,high*.8]];
  const heights=patterns[s.segment%patterns.length];
  for(let i=0;i<3;i++)s.tokens.push({x:start+i*spacing,y:GROUND-Math.round(heights[i]),taken:false});
- s.nextX=Math.max(start+spacing*2+Math.max(105,s.speed*.48),x+s.speed*1.95);s.segment++;
+ s.nextX=Math.max(start+spacing*2+Math.max(105,s.speed*.48),x+s.speed*(2.18-sector*.12));s.segment++;
 }
 export function step(s:Run,dt:number,rng=Math.random){
  if(s.done)return;
