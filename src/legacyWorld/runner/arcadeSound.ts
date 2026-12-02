@@ -1,16 +1,20 @@
 // Original procedural sound design. No downloads or external audio assets.
-export type Sound='start'|'jump'|'double'|'land'|'fall'|'coin'|'collect'|'combo'|'hit'|'warn'|'shot'|'bounce'|'phase'|'shield'|'pulse'|'magnet'|'slow'|'heart'|'gate'|'checkpoint'|'launch'|'brick'|'paddle'|'wide'|'near'|'sector'|'win'|'lose'
+export type Sound='start'|'jump'|'double'|'land'|'fall'|'coin'|'collect'|'combo'|'hit'|'warn'|'shot'|'bounce'|'phase'|'shield'|'pulse'|'magnet'|'slow'|'heart'|'gate'|'checkpoint'|'launch'|'brick'|'paddle'|'wide'|'near'|'sector'|'win'|'lose'|'record'|'big'|'laser'|'bomb'
 type Voice='sine'|'triangle'|'square'|'sawtooth'
 export class ArcadeSound{
  private ctx:AudioContext|null=null;private master:GainNode|null=null;private noise:AudioBuffer|null=null;private last=new Map<Sound,number>();private nextBeat=0;private beat=0;private enabled=false
  constructor(private game:string){}
- unlock(enabled:boolean){this.enabled=enabled;if(!enabled)return;try{if(!this.ctx){this.ctx=new AudioContext();this.master=this.ctx.createGain();this.master.gain.value=.45;const limiter=this.ctx.createDynamicsCompressor();limiter.threshold.value=-16;limiter.ratio.value=8;this.master.connect(limiter);limiter.connect(this.ctx.destination);this.noise=this.ctx.createBuffer(1,this.ctx.sampleRate*.45,this.ctx.sampleRate);const data=this.noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1}if(this.ctx.state==='suspended')void this.ctx.resume().catch(()=>{})}catch{}}
+ unlock(enabled:boolean){this.enabled=enabled;if(!enabled)return;try{if(!this.ctx){this.ctx=new AudioContext();this.master=this.ctx.createGain();this.master.gain.value=.45;const limiter=this.ctx.createDynamicsCompressor();limiter.threshold.value=-16;limiter.ratio.value=8;this.master.connect(limiter);limiter.connect(this.ctx.destination);this.noise=this.ctx.createBuffer(1,this.ctx.sampleRate*.45,this.ctx.sampleRate);const data=this.noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1}if(this.master)this.master.gain.setTargetAtTime(.45,this.ctx.currentTime,.015);if(this.ctx.state==='suspended')void this.ctx.resume().catch(()=>{})}catch{}}
  setEnabled(on:boolean){this.enabled=on;if(this.master&&this.ctx)this.master.gain.setTargetAtTime(on?.45:0,this.ctx.currentTime,.015)}
  private sweep(f:number,end:number,d:number,vol=.09,type:Voice='triangle',delay=0){const a=this.ctx,m=this.master;if(!a||!m)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(m);o.start(t);o.stop(t+d+.01);o.onended=()=>{o.disconnect();g.disconnect()}}
  private hiss(d:number,f:number,vol=.08){const a=this.ctx,m=this.master;if(!a||!m||!this.noise)return;const t=a.currentTime,b=a.createBufferSource(),filter=a.createBiquadFilter(),g=a.createGain();b.buffer=this.noise;filter.type='lowpass';filter.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);b.connect(filter);filter.connect(g);g.connect(m);b.start(t);b.stop(t+d);b.onended=()=>{b.disconnect();filter.disconnect();g.disconnect()}}
  private notes(ns:number[],step=.075,vol=.085){ns.forEach((f,i)=>this.sweep(f,f*.99,.16,vol,'sine',i*step))}
  play(e:Sound){const a=this.ctx;if(!this.enabled||!a||a.state==='closed')return;const t=a.currentTime;if(t-(this.last.get(e)??-10)<(e==='bounce'?.11:e==='brick'?.06:.045))return;this.last.set(e,t)
   switch(e){
+   case 'record':this.notes([523,659,784,1046,1318],.065,.13);break
+   case 'big':this.sweep(180,530,.27,.11);break
+   case 'laser':this.sweep(1400,300,.12,.07,'sawtooth');break
+   case 'bomb':this.hiss(.38,900,.20);this.sweep(125,35,.35,.15,'sine');break
    case 'start':this.notes([261.63,392,523.25],.09);break
    case 'jump':this.sweep(180,620,.14,.12);this.hiss(.08,1800,.035);break
    case 'double':this.sweep(360,1050,.2,.11);this.sweep(520,1200,.13,.05,'sine',.06);break

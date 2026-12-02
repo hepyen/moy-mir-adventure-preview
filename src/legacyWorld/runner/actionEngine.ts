@@ -12,7 +12,7 @@ export type Pulse=Point&{vx:number;vy:number;life:number;bounces:number;trail:Po
 type Brick=Rect&{hp:number;max:number}
 export type Input={x:number;y:number;jump:boolean;action:boolean;target:Point|null;route?:boolean}
 export const emptyInput=():Input=>({x:0,y:0,jump:false,action:false,target:null})
-export type State={game:Game;level:number;lives:number;score:number;time:number;limit:number;stageDone:boolean;lost:boolean;player:Point;checkpoint:Point;worldWidth:number;width:number;height:number;vx:number;vy:number;grounded:boolean;airJump:boolean;jumpBuffer:number;coyote:number;invuln:number;walls:Rect[];items:Item[];hazards:Hazard[];gate:Rect;next:number;total:number;collected:number;ball:Point;ballV:Point;launched:boolean;bricks:Brick[];paddle:number;wide:number;flash:number;message:string;bonus:Record<Power,number>;bonusNotice:string;noticeTime:number;nextBonus:number;bonusIndex:number;pulseWave:number;dashCooldown:number;dashTime:number;guardCells:number[];shots:Pulse[];events:Sound[];nearMisses:number;combo:number;comboTime:number;maxCombo:number;bonusBag:Power[];dropCount:number;particles:(Point&{vx:number;vy:number;t:number;color:string})[]}
+export type State={game:Game;level:number;lives:number;score:number;time:number;limit:number;stageDone:boolean;lost:boolean;player:Point;checkpoint:Point;worldWidth:number;width:number;height:number;vx:number;vy:number;grounded:boolean;airJump:boolean;jumpBuffer:number;coyote:number;invuln:number;walls:Rect[];items:Item[];hazards:Hazard[];gate:Rect;next:number;total:number;collected:number;ball:Point;ballV:Point;launched:boolean;bricks:Brick[];paddle:number;wide:number;laserNext:number;beams:number;flash:number;message:string;bonus:Record<Power,number>;bonusNotice:string;noticeTime:number;nextBonus:number;bonusIndex:number;pulseWave:number;dashCooldown:number;dashTime:number;guardCells:number[];shots:Pulse[];events:Sound[];nearMisses:number;combo:number;comboTime:number;maxCombo:number;bonusBag:Power[];dropCount:number;particles:(Point&{vx:number;vy:number;t:number;color:string})[]}
 export const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v))
 const near=(a:Point,b:Point,r:number)=>Math.hypot(a.x-b.x,a.y-b.y)<r
 const intersects=(p:Point,r:number,b:Rect)=>p.x+r>b.x&&p.x-r<b.x+b.w&&p.y+r>b.y&&p.y-r<b.y+b.h
@@ -22,7 +22,7 @@ function collect(s:State,p:Point){s.collected++;s.events.push('collect');if(s.ga
 function hit(s:State){if(s.invuln>0||s.bonus.shield>0||s.dashTime>0||s.stageDone||s.lost)return;s.lives--;s.events.push('hit');s.combo=0;s.comboTime=0;s.invuln=1.6;s.flash=.3;burst(s,s.player.x,s.player.y,'#ff836d');if(!s.lives)s.lost=true}
 function complete(s:State){if(!s.stageDone&&!s.lost){s.score+=250+s.lives*100;s.stageDone=true;s.events.push('win');burst(s,s.player.x,s.player.y,'#7effc6')}}
 export function createStage(game:Game,level=1,lives=3,score=0,rng=Math.random):State{
- const d=dimensions(game);const s:State={game,level,lives,score,time:0,limit:game==='orbit'?30+Math.floor((level-1)/2)*5:game==='memory'?0:100+level*5,stageDone:false,lost:false,player:{x:50,y:50},checkpoint:{x:50,y:50},worldWidth:d.w,width:d.w,height:d.h,vx:0,vy:0,grounded:false,airJump:false,jumpBuffer:0,coyote:0,invuln:0,walls:[],items:[],hazards:[],gate:{x:0,y:0,w:0,h:0},next:.6,total:0,collected:0,ball:{x:360,y:356},ballV:{x:0,y:0},launched:false,bricks:[],paddle:112,wide:0,flash:0,message:'',bonus:{shield:0,pulse:0,magnet:0,slow:0,heart:0},bonusNotice:'',noticeTime:0,nextBonus:2.4,bonusIndex:0,pulseWave:0,dashCooldown:0,dashTime:0,guardCells:[],shots:[],events:[],nearMisses:0,combo:0,comboTime:0,maxCombo:0,bonusBag:[...powerOrder],dropCount:0,particles:[]}
+ const d=dimensions(game);const s:State={game,level,lives,score,time:0,limit:game==='orbit'?30+Math.floor((level-1)/2)*5:game==='memory'?0:100+level*5,stageDone:false,lost:false,player:{x:50,y:50},checkpoint:{x:50,y:50},worldWidth:d.w,width:d.w,height:d.h,vx:0,vy:0,grounded:false,airJump:false,jumpBuffer:0,coyote:0,invuln:0,walls:[],items:[],hazards:[],gate:{x:0,y:0,w:0,h:0},next:.6,total:0,collected:0,ball:{x:360,y:356},ballV:{x:0,y:0},launched:false,bricks:[],paddle:112,wide:0,laserNext:0,beams:0,flash:0,message:'',bonus:{shield:0,pulse:0,magnet:0,slow:0,heart:0,wide:0,big:0,laser:0,bomb:0},bonusNotice:'',noticeTime:0,nextBonus:2.4,bonusIndex:0,pulseWave:0,dashCooldown:0,dashTime:0,guardCells:[],shots:[],events:[],nearMisses:0,combo:0,comboTime:0,maxCombo:0,bonusBag:[...powerOrder],dropCount:0,particles:[]}
  if(game==='maze'){
   const cols=7,rows=9,cw=60,ch=60,ox=10,oy=10,cells=Array(cols*rows).fill(1),stack=[0];cells[0]=0
   while(stack.length){const a=stack[stack.length-1],x=a%cols,y=Math.floor(a/cols),ns=[[2,0],[-2,0],[0,2],[0,-2]].filter(([dx,dy])=>x+dx>=0&&x+dx<cols&&y+dy>=0&&y+dy<rows&&cells[a+dx+dy*cols]);if(!ns.length){stack.pop();continue}const [dx,dy]=ns[Math.floor(rng()*ns.length)],b=a+dx+dy*cols;cells[a+(dx+dy*cols)/2]=0;cells[b]=0;stack.push(b)}
@@ -38,13 +38,16 @@ export function createStage(game:Game,level=1,lives=3,score=0,rng=Math.random):S
   for(let i=0;i<s.total;i++){const k=Math.floor(rng()*open.length),id=open.splice(k,1)[0];required.push(id);s.items.push({...p(id),taken:false})}
   // Only patrol edges that can be removed entirely without disconnecting any objective.
   const blocked=new Set<number>()
-  const connected=(extra:number[])=>{const avoid=new Set([...blocked,...extra]),seen=new Set([0]),q=[0];for(let j=0;j<q.length;j++)for(const n of neighbors(q[j]))if(!cells[n]&&!avoid.has(n)&&!seen.has(n)){seen.add(n);q.push(n)}return required.every(i=>seen.has(i))}
+  const connected=(extra:number[],target?:number)=>{const avoid=new Set([...blocked,...extra]),seen=new Set([0]),q=[0];for(let j=0;j<q.length;j++)for(const n of neighbors(q[j]))if(!cells[n]&&!avoid.has(n)&&!seen.has(n)){seen.add(n);q.push(n)}return required.every(i=>seen.has(i))&&(target===undefined||seen.has(target))}
   const edges:number[][]=[]
   for(const a of open)if(a%cols+Math.floor(a/cols)>=3)for(const b of neighbors(a))if(b>a&&open.includes(b)&&b%cols+Math.floor(b/cols)>=3)edges.push([a,b])
   for(let i=edges.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[edges[i],edges[j]]=[edges[j],edges[i]]}
   const count=Math.min(5,1+Math.floor((level-1)/2))
   for(const [a,b] of edges){if(s.hazards.length>=count)break;if(blocked.has(a)||blocked.has(b)||!connected([a,b]))continue;const A=p(a),B=p(b);blocked.add(a);blocked.add(b);const h=hazard(A.x,A.y,B.x-A.x,B.y-A.y,12,rng()*6.28);h.patrol=[a,b];h.fireDelay=2.8+s.hazards.length*1.35+rng();s.hazards.push(h)}
   s.guardCells=[...blocked]
+  const safe=open.filter(i=>!blocked.has(i)&&!required.includes(i)&&connected([],i))
+  // Optional capsules do not count as required batteries.
+  for(const power of (level>=3?['shield','heart']:['shield']) as Power[]){if(safe.length){const i=safe.splice(Math.floor(rng()*safe.length),1)[0];s.items.push({...p(i),taken:false,power})}}
 
  }else if(game==='orbit'){s.player={x:d.w/2,y:d.h-100};s.total=6+level*2}
  else if(game==='repair'){
@@ -54,6 +57,7 @@ export function createStage(game:Game,level=1,lives=3,score=0,rng=Math.random):S
   for(let i=0;i<heights.length;i++){const w=120+((i*37+level*21)%58);platforms.push({x,y:heights[i],w,h:14});x+=w+42+((i*17+level*12)%28)}
   s.worldWidth=x+90;s.walls=[{x:0,y:420,w:s.worldWidth,h:20},...platforms]
   s.items=platforms.filter((_,i)=>i%2===0&&i!==platforms.length-1).map(p=>({x:p.x+p.w/2,y:p.y-36,taken:false}));s.total=s.items.length
+  for(let i=3;i<platforms.length-1;i+=6){const b=platforms[i];s.items.push({x:b.x+b.w/2,y:b.y-36,taken:false,power:Math.floor(i/6)%2?'heart':'shield'})}
   const p=platforms[platforms.length-1];s.gate={x:p.x+p.w/2-22,y:p.y-60,w:44,h:60}
   for(let i=0;i<platforms.length-1;i+=2){const a=platforms[i];s.hazards.push(hazard(a.x+a.w/2,397,45+level*15,0,15,i*.8))}
   for(let i=3;i<platforms.length-1;i+=4){const a=platforms[i];s.hazards.push(hazard(a.x+a.w/2,a.y-18,Math.min(32,a.w/4),0,13,i*.8))}
@@ -115,7 +119,7 @@ function guardFire(s:State,h:Hazard,dt:number){
  if(options.length){h.aim=options[0];h.warning=.7;s.events.push('warn')}else h.fireDelay=.8
 }
 export function tick(s:State,dt:number,input:Input,rng=Math.random){
- if(s.stageDone||s.lost)return;if(s.events.length>64)s.events.splice(0,s.events.length-64);dt=clamp(dt,0,.033);s.time+=dt;s.comboTime=Math.max(0,s.comboTime-dt);if(s.comboTime===0)s.combo=0;s.invuln=Math.max(0,s.invuln-dt);s.flash=Math.max(0,s.flash-dt);s.noticeTime=Math.max(0,s.noticeTime-dt);s.pulseWave=Math.max(0,s.pulseWave-dt);s.dashCooldown=Math.max(0,s.dashCooldown-dt);s.dashTime=Math.max(0,s.dashTime-dt);for(const k of powerOrder)s.bonus[k]=Math.max(0,s.bonus[k]-dt)
+ if(s.stageDone||s.lost)return;if(s.events.length>64)s.events.splice(0,s.events.length-64);dt=clamp(dt,0,.033);s.time+=dt;s.comboTime=Math.max(0,s.comboTime-dt);if(s.comboTime===0)s.combo=0;s.invuln=Math.max(0,s.invuln-dt);s.flash=Math.max(0,s.flash-dt);s.noticeTime=Math.max(0,s.noticeTime-dt);s.pulseWave=Math.max(0,s.pulseWave-dt);s.beams=Math.max(0,s.beams-dt);s.dashCooldown=Math.max(0,s.dashCooldown-dt);s.dashTime=Math.max(0,s.dashTime-dt);for(const k of Object.keys(s.bonus) as Power[])s.bonus[k]=Math.max(0,s.bonus[k]-dt)
  for(const p of s.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.t-=dt}s.particles=s.particles.filter(p=>p.t>0)
  const p=s.player,mag=Math.max(1,Math.hypot(input.x,input.y))
  if(s.game==='maze'){
@@ -125,7 +129,7 @@ export function tick(s:State,dt:number,input:Input,rng=Math.random){
   const speed=s.dashTime>0?225:185;slide(s,dx*speed*dt,dy*speed*dt)
   for(const h of s.hazards){const k=(Math.sin(s.time*(.75+s.level*.07)+h.phase)+1)/2;h.x=h.homeX+k*h.vx;h.y=h.homeY+k*h.vy;h.cooldown=Math.max(0,(h.cooldown||0)-dt);if(near(p,h,25)&&!h.cooldown){hit(s);h.cooldown=4;s.invuln=Math.max(s.invuln,2.4)}guardFire(s,h,dt)}
   stepMazeShots(s,dt)
-  for(const i of s.items)if(!i.taken&&near(p,i,27)){i.taken=true;collect(s,i)}
+  for(const i of s.items)if(!i.taken&&near(p,i,27)){i.taken=true;if(i.power)applyPower(s,i.power);else collect(s,i)}
   if(s.collected===s.total&&intersects(p,16,s.gate))complete(s)
  }else if(s.game==='orbit'){
   const target=input.target
@@ -134,7 +138,7 @@ export function tick(s:State,dt:number,input:Input,rng=Math.random){
   s.next-=dt;if(s.next<=0){
    const x=35+rng()*(s.width-70),v=135+levelSpeed(s.level,s.time),pattern=s.level>=4&&rng()<.12+s.level*.012?2:1;
    for(let j=0;j<pattern;j++){const h=hazard(j?clamp(x+(x<s.width/2?135:-135),32,s.width-32):x,-35-j*85,(rng()-.5)*(45+s.level*8),v*(.8+rng()*.35),15+rng()*12);h.kind=Math.floor(rng()*3);s.hazards.push(h)}
-   s.items.push({x:clamp(x+(x<s.width/2?125:-125),30,s.width-30),y:-35,taken:false});s.next=Math.max(.68,1.22-s.level*.045-s.time*.003)
+   const gx=clamp(x+(x<s.width/2?125:-125),30,s.width-30);s.items.push({x:gx,y:-35,taken:false});if(s.level>=3&&rng()<.22)s.items.push({x:clamp(gx+(gx<s.width/2?45:-45),25,s.width-25),y:-90,taken:false});s.next=Math.max(.68,1.22-s.level*.045-s.time*.003)
   }
   s.nextBonus-=dt;if(s.nextBonus<=0){if(!s.bonusBag.length){s.bonusBag=[...powerOrder];for(let j=s.bonusBag.length-1;j>0;j--){const k=Math.floor(rng()*(j+1));[s.bonusBag[j],s.bonusBag[k]]=[s.bonusBag[k],s.bonusBag[j]]}}const power=s.bonusBag.shift()!;s.bonusIndex++;s.items.push({x:clamp(s.player.x+(rng()-.5)*140,48,s.width-48),y:-28,taken:false,power});s.nextBonus=4.2+rng()*1.2}
   const slow=s.bonus.slow>0?.48:1
@@ -156,22 +160,23 @@ export function tick(s:State,dt:number,input:Input,rng=Math.random){
   if(s.grounded&&!s.walls.some(b=>Math.abs(p.y+20-b.y)<2&&p.x+12>b.x&&p.x-12<b.x+b.w))s.grounded=false
   if(!s.grounded){s.vy+=960*dt;p.y+=s.vy*dt;if(s.vy>=0){const b=s.walls.filter(b=>old+20<=b.y+2&&p.y+20>=b.y&&p.x+12>b.x&&p.x-12<b.x+b.w).sort((a,b)=>a.y-b.y)[0];if(b){p.y=b.y-20;s.vy=0;s.grounded=true;s.airJump=false;s.events.push('land')}}}
   for(const h of s.hazards){h.x=h.homeX+Math.sin(s.time*(1.2+s.level*.2)+h.phase)*h.vx;if(near(p,h,29)){const before=s.lives;hit(s);if(s.lives<before){p.x=s.checkpoint.x;p.y=s.checkpoint.y;s.vy=0;s.grounded=true;s.airJump=false;s.jumpBuffer=0;s.invuln=2.4}}}
-  for(const i of s.items)if(!i.taken&&near(p,i,31)){i.taken=true;collect(s,i);const support=s.walls.find(b=>i.x>b.x&&i.x<b.x+b.w&&Math.abs(i.y+36-b.y)<2);if(support)s.checkpoint={x:i.x,y:support.y-20}}
+  for(const i of s.items)if(!i.taken&&near(p,i,31)){i.taken=true;if(i.power){applyPower(s,i.power);continue}collect(s,i);const support=s.walls.find(b=>i.x>b.x&&i.x<b.x+b.w&&Math.abs(i.y+36-b.y)<2);if(support)s.checkpoint={x:i.x,y:support.y-20}}
   if(s.collected===s.total&&intersects(p,14,s.gate))complete(s)
  }else{
   if(input.target)p.x=clamp(input.target.x,s.paddle/2,s.width-s.paddle/2);else p.x=clamp(p.x+input.x*360*dt,s.paddle/2,s.width-s.paddle/2)
-  for(const i of s.items){if(i.taken||!i.power)continue;i.y+=100*dt;if(i.y>=pyFor(s)-9&&i.y<=pyFor(s)+12&&Math.abs(i.x-p.x)<s.paddle/2+12){i.taken=true;if(i.power==='heart')applyPower(s,'heart');else if(i.power==='slow'){s.bonus.slow=8;s.events.push('slow');s.bonusNotice='Медленный шар';s.noticeTime=2;const speed=Math.hypot(s.ballV.x,s.ballV.y);if(speed>270){s.ballV.x*=270/speed;s.ballV.y*=270/speed}}else{s.bonus.shield=12;s.events.push('shield');s.bonusNotice='Страховочная сетка';s.noticeTime=2}}}s.items=s.items.filter(i=>!i.taken&&i.y<s.height+30)
+  for(const i of s.items){if(i.taken||!i.power)continue;i.y+=100*dt;if(i.y>=pyFor(s)-9&&i.y<=pyFor(s)+12&&Math.abs(i.x-p.x)<s.paddle/2+12){i.taken=true;breakoutPower(s,i.power)}}s.items=s.items.filter(i=>!i.taken&&i.y<s.height+30)
+  if(s.bonus.laser>0){s.laserNext-=dt;if(s.laserNext<=0){s.laserNext=.6;s.beams=.12;s.events.push('laser');for(const x of [p.x-s.paddle*.35,p.x+s.paddle*.35]){const b=s.bricks.filter(b=>b.hp>0&&x>=b.x&&x<=b.x+b.w).sort((a,b)=>b.y-a.y)[0];if(b)damageBrick(s,b,rng)}}}
   if(s.wide>0){s.wide-=dt;if(s.wide<=0)s.paddle=112}
-  const b=s.ball,v=s.ballV,r=8,py=s.height-55
+  const b=s.ball,v=s.ballV,r=s.bonus.big>0?15:8,py=s.height-55
   if(!s.launched){b.x=p.x;b.y=s.height-80;if(input.action){s.launched=true;s.events.push('launch');v.x=105*(rng()<.5?-1:1);v.y=-315-s.level*20}}
   else{
    const oldX=b.x,oldY=b.y;b.x+=v.x*dt;b.y+=v.y*dt
    if(b.x<r){b.x=r;v.x=Math.abs(v.x)}if(b.x>s.width-r){b.x=s.width-r;v.x=-Math.abs(v.x)}if(b.y<r){b.y=r;v.y=Math.abs(v.y)}
    if(v.y>0&&oldY+r<=py&&b.y+r>=py&&Math.abs(b.x-p.x)<s.paddle/2+r){s.events.push('paddle');b.y=py-r;const offset=clamp((b.x-p.x)/(s.paddle/2),-1,1),speed=Math.min(s.bonus.slow>0?300:520,Math.hypot(v.x,v.y)+7);v.x=speed*Math.sin(offset*1.05);v.y=-speed*Math.cos(offset*1.05)}
-   for(const brick of s.bricks){if(brick.hp>0&&intersects(b,r,brick)){brick.hp--;s.events.push('brick');s.combo++;s.comboTime=4;if(s.combo%5===0){s.score+=s.combo*10;s.events.push('combo');s.bonusNotice='Серия ×'+s.combo;s.noticeTime=1.5}if(oldY+r<=brick.y||oldY-r>=brick.y+brick.h){v.y=-v.y;b.y=oldY}else{v.x=-v.x;b.x=oldX}burst(s,b.x,b.y,'#ffcf70');s.score+=50;if(brick.hp===0){s.collected++;if(s.collected%6===0){const power=(['slow','shield','heart'] as Power[])[s.dropCount++%3];s.items.push({x:brick.x+brick.w/2,y:brick.y+brick.h,taken:false,power})}if(s.collected%8===0){s.wide=12;s.paddle=176;s.events.push('wide');s.bonusNotice='Широкая платформа';s.noticeTime=3}if(s.collected%14===0){s.bonus.shield=12;s.events.push('shield');s.bonusNotice='Страховочная сетка';s.noticeTime=3}}break}}
+   for(const brick of s.bricks){if(brick.hp>0&&intersects(b,r,brick)){damageBrick(s,brick,rng,s.bonus.big>0?2:1);if(oldY+r<=brick.y||oldY-r>=brick.y+brick.h){v.y=-v.y;b.y=oldY}else{v.x=-v.x;b.x=oldX}break}}
    if(b.y>s.height+r){if(s.bonus.shield>0){s.bonus.shield=0;s.events.push('shield');b.y=s.height-10;v.y=-Math.max(220,Math.abs(v.y));s.bonusNotice='Сетка спасла шар';s.noticeTime=2}else{hit(s);s.launched=false;s.ballV={x:0,y:0};s.invuln=0}}
-   if(s.bricks.every(b=>b.hp===0))complete(s)
-  }
+   }
+  if(s.bricks.every(b=>b.hp===0))complete(s)
  }
  if(s.limit>0&&s.game!=='orbit'&&s.time>=s.limit&&!s.stageDone){s.message='Время закончилось';s.lost=true}
 }
@@ -192,3 +197,19 @@ export const stageName=(game:Game,level:number)=>({
  repair:['Склад','Конвейер','Цех','Энергоблок','Вентиляция','Верхняя станция'],
  memory:['Разминка','Кристаллы','Барьер','Усиленная броня','Тройные блоки','Реактор']
 }[game][level-1]||'Миссия')
+
+export function breakoutPower(s:State,k:Power){
+ s.bonusNotice=POWERS[k].label;s.noticeTime=2.5;s.events.push(k)
+ if(k==='bomb'){const before=s.lives;hit(s);s.pulseWave=.45;burst(s,s.player.x,s.player.y,'#ff6b74');if(s.lives<before){s.launched=false;s.ballV={x:0,y:0}}return}
+ if(k==='wide'){s.wide=12;s.paddle=180}
+ else if(k==='heart')s.lives=Math.min(3,s.lives+1)
+ else if(k==='slow'){s.bonus.slow=8;const speed=Math.hypot(s.ballV.x,s.ballV.y);if(speed>270){s.ballV.x*=270/speed;s.ballV.y*=270/speed}}
+ else if(k==='shield')s.bonus.shield=12
+ else if(k==='big'||k==='laser')s.bonus[k]=POWERS[k].duration
+ s.score+=35
+}
+export function damageBrick(s:State,b:Brick,rng=Math.random,damage=1){
+ if(b.hp<=0)return;b.hp=Math.max(0,b.hp-damage);s.events.push('brick');s.combo++;s.comboTime=4;s.score+=50;burst(s,b.x+b.w/2,b.y+b.h/2,'#ffcf70')
+ if(s.combo%5===0){s.score+=s.combo*10;s.events.push('combo');s.bonusNotice='Серия ×'+s.combo;s.noticeTime=1.5}
+ if(b.hp===0){s.collected++;if(s.collected%3===0){const bag:Power[]=['wide','big','laser','slow','shield','heart','bomb'];const power=s.dropCount<3?bag[s.dropCount]:bag[Math.floor(rng()*bag.length)];s.dropCount++;s.items.push({x:b.x+b.w/2,y:b.y+b.h,taken:false,power})}}
+}

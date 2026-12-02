@@ -1,15 +1,15 @@
 import fs from 'node:fs';import ts from 'typescript';import assert from 'node:assert/strict';
 const power=ts.transpileModule(fs.readFileSync('src/legacyWorld/runner/actionPower.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;const powerUrl='data:text/javascript;base64,'+Buffer.from(power).toString('base64');
 const js=ts.transpileModule(fs.readFileSync('src/legacyWorld/runner/actionEngine.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText.replace('./actionPower',powerUrl);
-const {createStage,tick,emptyInput,W,H,applyPower,stages,stepMazeShots,mazeWaypoint}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+const {createStage,tick,emptyInput,W,H,applyPower,stages,stepMazeShots,mazeWaypoint,breakoutPower,damageBrick}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
 const dt=1/120;let seed=1234567;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
 function go(s,target,max=2000){for(let i=0;i<max&&Math.hypot(s.player.x-target.x,s.player.y-target.y)>6&&!s.lost&&!s.stageDone;i++)tick(s,dt,{...emptyInput(),target},rng)}
 // Every randomly generated maze has a route to every battery and exit.
-for(let level=1;level<=8;level++)for(let n=0;n<100;n++){const s=createStage('maze',level,3,0,rng),blocked=new Set([...s.guardCells,...s.walls.map(b=>Math.round((b.y-10)/60)*7+Math.round((b.x-10)/60))]),seen=new Set([0]),q=[0];while(q.length){const a=q.shift(),x=a%7,y=Math.floor(a/7);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const b=(y+dy)*7+x+dx;if(x+dx>=0&&x+dx<7&&y+dy>=0&&y+dy<9&&!blocked.has(b)&&!seen.has(b)){seen.add(b);q.push(b)}}}assert(seen.has(62));assert(s.items.every(i=>seen.has(Math.round((i.y-40)/60)*7+Math.round((i.x-40)/60))))}
+for(let level=1;level<=8;level++)for(let n=0;n<100;n++){const s=createStage('maze',level,3,0,rng),blocked=new Set([...s.guardCells,...s.walls.map(b=>Math.round((b.y-10)/60)*7+Math.round((b.x-10)/60))]),seen=new Set([0]),q=[0];while(q.length){const a=q.shift(),x=a%7,y=Math.floor(a/7);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const b=(y+dy)*7+x+dx;if(x+dx>=0&&x+dx<7&&y+dy>=0&&y+dy<9&&!blocked.has(b)&&!seen.has(b)){seen.add(b);q.push(b)}}}assert(seen.has(62));assert(s.items.filter(i=>!i.power).every(i=>seen.has(Math.round((i.y-40)/60)*7+Math.round((i.x-40)/60))))}
 for(let level=1;level<=8;level++){
  const s=createStage('maze',level,3,0,rng);const blocked=new Set([...s.guardCells,...s.walls.map(b=>Math.round((b.y-10)/60)*7+Math.round((b.x-10)/60))]);
  // Navigate real collision engine along open grid cells. Patrol damage separately tested.
- let pos=0;for(const item of [...s.items,{x:400,y:520}]){const goal=Math.round((item.y-40)/60)*7+Math.round((item.x-40)/60),q=[pos],prev=new Map([[pos,-1]]);while(q.length&&!prev.has(goal)){const a=q.shift(),x=a%7,y=Math.floor(a/7);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const b=(y+dy)*7+x+dx;if(x+dx>=0&&x+dx<7&&y+dy>=0&&y+dy<9&&!blocked.has(b)&&!prev.has(b)){prev.set(b,a);q.push(b)}}}const path=[];for(let a=goal;a!==pos;a=prev.get(a))path.unshift(a);for(const a of path)go(s,{x:40+a%7*60,y:40+Math.floor(a/7)*60});pos=goal}
+ let pos=0;for(const item of [...s.items.filter(i=>!i.power),{x:400,y:520}]){const goal=Math.round((item.y-40)/60)*7+Math.round((item.x-40)/60),q=[pos],prev=new Map([[pos,-1]]);while(q.length&&!prev.has(goal)){const a=q.shift(),x=a%7,y=Math.floor(a/7);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const b=(y+dy)*7+x+dx;if(x+dx>=0&&x+dx<7&&y+dy>=0&&y+dy<9&&!blocked.has(b)&&!prev.has(b)){prev.set(b,a);q.push(b)}}}const path=[];for(let a=goal;a!==pos;a=prev.get(a))path.unshift(a);for(const a of path)go(s,{x:40+a%7*60,y:40+Math.floor(a/7)*60});pos=goal}
  assert(s.stageDone,'maze '+level);console.log('PASS maze navigation stage',level,s.time.toFixed(1),s.collected);
 }
 for(let level=1;level<=6;level++){
@@ -74,7 +74,7 @@ console.log('PASS guard warning, actual shots, wall bounce, expiry and phase imm
 // Tap navigation from arbitrary reachable corridor, across corners.
 for(let level=1;level<=8;level++)for(let n=0;n<12;n++){
  const a=createStage('maze',level,3,0,rng);a.hazards=[];a.limit=300;a.player.x+=9;a.player.y+=7;
- for(const target of [...a.items,{x:400,y:520}]){
+ for(const target of [...a.items.filter(i=>!i.power),{x:400,y:520}]){
   for(let i=0;i<120*35&&!a.stageDone&&Math.hypot(a.player.x-target.x,a.player.y-target.y)>5;i++)tick(a,dt,{...emptyInput(),target,route:true},rng);
   assert(a.stageDone||Math.hypot(a.player.x-target.x,a.player.y-target.y)<=5,'tap route '+level+' '+JSON.stringify(a.player)+' '+JSON.stringify(target));
  }
@@ -89,3 +89,6 @@ f=createStage('repair',1);f.hazards=[];f.collected=2;f.items=[{...f.player,taken
 o=createStage('orbit',1);o.next=100;o.nextBonus=100;o.hazards=[{x:o.player.x+48,y:o.player.y,homeX:0,homeY:0,vx:0,vy:0,r:20,phase:0}];tick(o,dt,emptyInput());assert.equal(o.nearMisses,1);assert(o.events.includes('near'));const score=o.score;tick(o,dt,emptyInput());assert.equal(o.score,score);
 let br=createStage('memory',1);br.launched=true;br.combo=4;br.comboTime=4;br.ball={x:br.bricks[0].x+20,y:br.bricks[0].y+br.bricks[0].h+7};br.ballV={x:0,y:-200};tick(br,dt,emptyInput());assert(br.events.includes('brick')&&br.events.includes('combo'));
 console.log('PASS phase recharge, factory shield, near miss and brick combo');
+
+let k=createStage('memory',2);breakoutPower(k,'wide');assert(k.paddle===180&&k.wide===12);breakoutPower(k,'big');assert(k.bonus.big===12);const block=k.bricks.find(b=>b.hp===2);damageBrick(k,block,()=>.5,2);assert.equal(block.hp,0);breakoutPower(k,'laser');assert(k.bonus.laser===9);let old=k.bricks.reduce((n,b)=>n+b.hp,0);tick(k,dt,emptyInput(),()=>.5);assert(k.bricks.reduce((n,b)=>n+b.hp,0)<old);breakoutPower(k,'bomb');assert.equal(k.lives,2);assert(k.events.includes('bomb'));assert(!k.launched);
+k=createStage('memory',1);for(let i=0;i<3;i++)damageBrick(k,k.bricks[i],()=>.5);assert(k.items.some(i=>i.power==='wide'));console.log('PASS breakout wider paddle, large ball, dual laser, falling bonuses, bomb');

@@ -1,4 +1,4 @@
-import {POWERS} from './actionPower'
+import {drawPower} from './powerArt'
 import {cameraX,type State} from './actionEngine'
 const rr=(c:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,r:number,fill:string)=>{c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
 const line=(c:CanvasRenderingContext2D,x:number,y:number,X:number,Y:number,color:string,w=1)=>{c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
@@ -35,17 +35,18 @@ export function drawAction(c:CanvasRenderingContext2D,s:State){
  }else{
   for(let x=0;x<W;x+=36)line(c,x,0,x,H,'#45608722');for(let y=0;y<H;y+=36)line(c,0,y,W,y,'#45608722');const cols=['#5f9ae3','#62c9c4','#d6ae6e','#bd83ce','#75b99a','#d78a6b']
   for(const b of s.bricks){if(b.hp<=0)continue;const col=cols[Math.floor((b.y-34)/35)%cols.length];rr(c,b.x,b.y+3,b.w,b.h,5,'#0b1429');rr(c,b.x,b.y,b.w,b.h,5,col);rr(c,b.x+3,b.y+3,b.w-6,5,2,'#ffffff55');if(b.hp>1){rr(c,b.x+4,b.y+10,b.w-8,11,3,'#30445b');for(let j=0;j<3;j++)circle(c,b.x+b.w/2-9+j*9,b.y+16,2,'#ffe9a7')}}
-  const p=s.player;glow(c,p.x,bottom,s.paddle*.75,'#70edc133');rr(c,p.x-s.paddle/2,bottom,s.paddle,10,5,'#76efc3');rr(c,p.x-s.paddle/2+5,bottom,s.paddle-10,3,2,'#e8fff2');glow(c,s.ball.x,s.ball.y,28,'#a4f5ff88');circle(c,s.ball.x,s.ball.y,8,'#e6ffff');circle(c,s.ball.x-2,s.ball.y-2,3,'#ffffff');
+  const p=s.player;if(s.bonus.laser>0){for(const x of [p.x-s.paddle*.35,p.x+s.paddle*.35]){rr(c,x-4,bottom-10,8,16,2,'#ffe278');if(s.beams>0)line(c,x,bottom-10,x,0,'#ffe278',3)}}glow(c,p.x,bottom,s.paddle*.75,'#70edc133');rr(c,p.x-s.paddle/2,bottom,s.paddle,10,5,'#76efc3');rr(c,p.x-s.paddle/2+5,bottom,s.paddle-10,3,2,'#e8fff2');glow(c,s.ball.x,s.ball.y,28,'#a4f5ff88');circle(c,s.ball.x,s.ball.y,s.bonus.big>0?15:8,'#e6ffff');circle(c,s.ball.x-2,s.ball.y-2,3,'#ffffff');
  }
- for(const i of s.items)if(!i.taken){if(i.power){const a=POWERS[i.power];c.save();c.translate(i.x,i.y);glow(c,0,0,37,a.color+'66');c.strokeStyle=a.color;c.lineWidth=2.5;c.beginPath();c.arc(0,0,21,0,Math.PI*2);c.stroke();circle(c,0,0,18,'#14283d');c.font='bold 22px system-ui';c.fillStyle=a.color;c.textAlign='center';c.textBaseline='middle';c.fillText(a.symbol,0,0);c.font='bold 11px system-ui';c.fillText(a.label,0,31);c.restore()}else gem(c,i.x,i.y,s.time,s.game)}
+ for(const i of s.items)if(!i.taken){if(i.power)drawPower(c,i.x,i.y,i.power,19);else gem(c,i.x,i.y,s.time,s.game)}
  if(s.game==='orbit'){
   if(s.bonus.shield>0){glow(c,s.player.x,s.player.y,46,'#69dfff44');c.strokeStyle='#80eaff';c.lineWidth=3;c.beginPath();c.arc(s.player.x,s.player.y,33+Math.sin(s.time*6)*2,0,Math.PI*2);c.stroke()}
   if(s.bonus.magnet>0){c.strokeStyle='#e4a1ff55';c.lineWidth=2;c.setLineDash([6,9]);c.beginPath();c.arc(s.player.x,s.player.y,145,0,Math.PI*2);c.stroke();c.setLineDash([])}
   if(s.bonus.slow>0){c.strokeStyle='#90f0b5aa';c.lineWidth=4;c.strokeRect(2,2,W-4,H-4)}
   if(s.pulseWave>0){c.save();c.globalAlpha=s.pulseWave/.65;c.strokeStyle='#ffe0a2';c.lineWidth=6;c.beginPath();c.arc(s.player.x,s.player.y,(1-s.pulseWave/.65)*Math.hypot(W,H)+10,0,Math.PI*2);c.stroke();c.fillStyle='#ffcb6b22';c.fillRect(0,0,W,H);c.restore()}
  }
- if(s.game==='maze'&&s.dashTime>0){glow(c,s.player.x,s.player.y,36,'#86ddff66');c.strokeStyle='#86ddff';c.lineWidth=2;c.beginPath();c.arc(s.player.x,s.player.y,23,0,Math.PI*2);c.stroke()}
+ if(s.game==='maze'&&(s.dashTime>0||s.bonus.shield>0)){glow(c,s.player.x,s.player.y,36,'#86ddff66');c.strokeStyle='#86ddff';c.lineWidth=2;c.beginPath();c.arc(s.player.x,s.player.y,23,0,Math.PI*2);c.stroke()}
  if(s.game==='repair'&&s.bonus.shield>0){glow(c,s.player.x,s.player.y,36,'#69dfff55');c.strokeStyle='#80eaff';c.lineWidth=3;c.beginPath();c.arc(s.player.x,s.player.y,29,0,Math.PI*2);c.stroke()}
+ if(s.game==='memory'&&s.pulseWave>0){c.fillStyle='#ff5a5533';c.fillRect(0,0,W,H)}
  if(s.game==='memory'&&s.bonus.shield>0){line(c,0,H-8,W,H-8,'#75e7ff',5)}
  for(const p of s.particles){c.globalAlpha=Math.min(1,p.t*3);circle(c,p.x,p.y,2.8,p.color)}c.globalAlpha=1
  if(s.game!=='memory'){c.fillStyle='#06152288';c.beginPath();c.ellipse(s.player.x,s.player.y+18,18,6,0,0,Math.PI*2);c.fill()}
