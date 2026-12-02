@@ -16,3 +16,12 @@
 .mode-maze,.mode-orbit,.mode-memory{max-width:540px;margin-inline:auto}
 @media (orientation:portrait){.action-stage:not(.mode-repair){max-height:calc(100dvh - 272px);width:auto;max-width:100%;margin-inline:auto}.action-dpad{grid-template-columns:repeat(3,68px);gap:4px}.action-dpad button{min-height:44px;font-size:23px}.action-controls{gap:9px}.action-footer{margin:7px 0}}
 @media (orientation:landscape) and (max-height:520px){.action-stage{max-width:100%;height:calc(100dvh - 105px)}}
+
+.action-stage-label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0 0;color:var(--arcade-accent);font-size:12px}.action-stage-label span{color:#bbd7df;font-size:10px;text-align:right}.action-bonuses{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:4px}.action-bonuses:empty{display:none}.action-bonuses span{border:1px solid currentColor;border-radius:20px;padding:3px 8px;font-size:11px;font-weight:800}.action-dash{max-width:118px;align-self:center;min-height:56px;font-size:13px}.action-dash:disabled{opacity:.55}.action-stage-label+ .action-progress{margin:5px 0}.action-overlay p{max-width:95%}
+@media(orientation:portrait){.action-stage:not(.mode-repair){max-height:calc(100dvh - 315px)}}
+@media(orientation:landscape) and (max-height:520px){.action-stage-label,.action-bonuses{grid-column:1/-1}.action-stage{max-height:calc(100dvh - 145px);height:calc(100dvh - 145px)}.action-controls{grid-row:5}.action-dash{min-height:36px}}
+
+.runner-time.segmented:after{background:repeating-linear-gradient(to right,transparent 0%,transparent 19.5%,#102b37 19.5%,#102b37 20%)}
+
+.action-bonuses.reserved{min-height:25px;align-items:center;margin-top:3px}.action-bonuses.reserved:empty{display:flex}.action-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;font-size:11px;font-weight:700;margin-top:4px}.action-overlay .action-restart{background:#203c4a;color:#cfe4ee;border:1px solid #6b8a96;font-size:12px;padding:7px 10px;min-height:32px}
+@media (orientation:landscape) and (max-height:520px){.action-legend{font-size:9px}.action-bonuses.reserved{min-height:20px}.action-overlay .action-restart{min-height:26px;padding:3px 8px}.action-overlay{gap:3px}}
