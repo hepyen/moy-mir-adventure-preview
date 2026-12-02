@@ -23,3 +23,6 @@ s=newRun();s.hearts=2;s.tokens.push({x:PLAYER_X+1,y:GROUND-30,taken:false,power:
 s=newRun();s.tokens.push({x:PLAYER_X+1,y:GROUND-30,taken:false,power:'pulse'});s.obstacles.push({x:300,w:35,h:50,kind:0,hit:false});step(s,1/120,()=>.5);assert(s.pulse>0&&s.extra>=100&&!s.obstacles.some(o=>o.x<640));
 s=newRun();s.tokens.push({x:PLAYER_X+1,y:GROUND-30,taken:false,power:'slow'});step(s,1/120,()=>.5);step(s,1/120,()=>.5);assert(s.slow>6.9&&s.speed<s.baseSpeed*.65);
 console.log('PASS five visible runner pickups, collision protection, magnet, pulse and slowdown');
+
+const {arcadeReward}=await load('src/legacyWorld/runner/arcadeRewards.ts');
+assert.equal(arcadeReward(9),0);assert.equal(arcadeReward(10),1);assert.equal(arcadeReward(74165),7416);assert.equal(arcadeReward(20000),2000);assert.equal(arcadeReward(-1),0);console.log('PASS new reward ratio and integer rounding');
