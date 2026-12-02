@@ -1,7 +1,7 @@
 import fs from 'node:fs';import ts from 'typescript';import assert from 'node:assert/strict';
 const power=ts.transpileModule(fs.readFileSync('src/legacyWorld/runner/actionPower.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;const powerUrl='data:text/javascript;base64,'+Buffer.from(power).toString('base64');
 const js=ts.transpileModule(fs.readFileSync('src/legacyWorld/runner/actionEngine.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText.replace('./actionPower',powerUrl);
-const {createStage,tick,emptyInput,W,H,applyPower,stages}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+const {createStage,tick,emptyInput,W,H,applyPower,stages,stepMazeShots,mazeWaypoint}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
 const dt=1/120;let seed=1234567;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
 function go(s,target,max=2000){for(let i=0;i<max&&Math.hypot(s.player.x-target.x,s.player.y-target.y)>6&&!s.lost&&!s.stageDone;i++)tick(s,dt,{...emptyInput(),target},rng)}
 // Every randomly generated maze has a route to every battery and exit.
@@ -60,3 +60,26 @@ o=createStage('orbit',1);o.next=100;o.nextBonus=100;o.hazards=[{x:50,y:50,homeX:
 o=createStage('orbit',1);o.items=[{...o.player,taken:false,power:'shield'}];o.hazards=[{...o.player,homeX:o.player.x,homeY:o.player.y,vx:0,vy:0,r:20,phase:0}];tick(o,dt,emptyInput());assert(o.bonus.shield>0&&o.lives===3);
 let m=createStage('maze',1);m.hazards=[{...m.player,homeX:m.player.x,homeY:m.player.y,vx:0,vy:0,r:12,phase:0}];tick(m,dt,{...emptyInput(),action:true});assert(m.dashTime>2.9&&m.lives===3&&m.dashCooldown>8.9);for(let i=0;i<370;i++)tick(m,dt,emptyInput());assert(m.dashTime===0&&m.dashCooldown>0);
 console.log('PASS all five power-ups, same-frame shield, phase escape and cooldown');
+
+// Ricochet, projectile expiry and phase immunity.
+const pulse=(x,y,vx,vy,bounces=2)=>({x,y,vx,vy,life:4,bounces,trail:[],trailTimer:0});
+m=createStage('maze',1);m.walls=[{x:100,y:10,w:60,h:60}];m.hazards=[];m.player={x:300,y:300};m.shots=[pulse(95,40,120,0)];
+for(let i=0;i<5;i++)stepMazeShots(m,dt);assert(m.shots[0].vx<0&&m.shots[0].x<=96&&m.shots[0].bounces===1);
+m.shots=[pulse(40,40,0,-160,0)];for(let i=0;i<40;i++)stepMazeShots(m,dt);assert.equal(m.shots.length,0);
+m.shots=[pulse(300,300,0,0)];stepMazeShots(m,dt);assert.equal(m.lives,2);assert.equal(m.shots.length,0);
+m.dashTime=3;m.shots=[pulse(300,300,0,0)];stepMazeShots(m,dt);assert.equal(m.lives,2);assert.equal(m.shots.length,0);
+m=createStage('maze',4);m.walls=[];m.player={x:100,y:100};m.hazards=[{x:180,y:100,homeX:180,homeY:100,vx:0,vy:0,r:12,phase:0,patrol:[3,4],fireDelay:.01}];
+for(let i=0;i<30;i++)tick(m,dt,emptyInput(),rng);assert(m.hazards[0].warning>0&&m.shots.length===0);for(let i=0;i<75;i++)tick(m,dt,emptyInput(),rng);assert(m.shots.length>0);
+console.log('PASS guard warning, actual shots, wall bounce, expiry and phase immunity');
+// Tap navigation from arbitrary reachable corridor, across corners.
+for(let level=1;level<=8;level++)for(let n=0;n<12;n++){
+ const a=createStage('maze',level,3,0,rng);a.hazards=[];a.limit=300;a.player.x+=9;a.player.y+=7;
+ for(const target of [...a.items,{x:400,y:520}]){
+  for(let i=0;i<120*35&&!a.stageDone&&Math.hypot(a.player.x-target.x,a.player.y-target.y)>5;i++)tick(a,dt,{...emptyInput(),target,route:true},rng);
+  assert(a.stageDone||Math.hypot(a.player.x-target.x,a.player.y-target.y)<=5,'tap route '+level+' '+JSON.stringify(a.player)+' '+JSON.stringify(target));
+ }
+ assert(a.stageDone)
+}
+console.log('PASS 96 tap-navigation routes through all objectives');
+let f=createStage('repair',1);f.hazards=[];tick(f,dt,{...emptyInput(),jump:true});for(let i=0;i<20;i++)tick(f,dt,emptyInput());tick(f,dt,{...emptyInput(),jump:true});assert(f.airJump&&f.vy<0);const vy=f.vy;tick(f,dt,{...emptyInput(),jump:true});assert(f.vy>vy);
+console.log('PASS double jump cannot repeat indefinitely');

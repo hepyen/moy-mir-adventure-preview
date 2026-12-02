@@ -2,11 +2,12 @@ export const WIDTH=640,HEIGHT=360,GROUND=292,PLAYER_X=110,PLAYER_W=46,PLAYER_H=7
 export type Obstacle={x:number;w:number;h:number;kind:number;hit:boolean};
 export type Platform={x:number;w:number;h:number};
 export type Coin={x:number;y:number;taken:boolean};
-export type Run={time:number;distance:number;speed:number;y:number;vy:number;grounded:boolean;hearts:number;coins:number;score:number;boost:number;invulnerable:number;obstacles:Obstacle[];platforms:Platform[];tokens:Coin[];nextX:number;segment:number;done:boolean;won:boolean};
+export type Run={time:number;distance:number;speed:number;y:number;vy:number;grounded:boolean;airJump:boolean;hearts:number;coins:number;score:number;boost:number;invulnerable:number;obstacles:Obstacle[];platforms:Platform[];tokens:Coin[];nextX:number;segment:number;done:boolean;won:boolean};
 export const jumpPower=(coins:number)=>610+Math.min(190,coins*5);
 export const jumpBonus=(coins:number)=>Math.round((jumpPower(coins)**2/610**2-1)*100);
-export function newRun():Run{return {time:0,distance:0,speed:210,y:0,vy:0,grounded:true,hearts:3,coins:0,score:0,boost:0,invulnerable:0,obstacles:[],platforms:[],tokens:[{x:230,y:GROUND-35,taken:false},{x:280,y:GROUND-60,taken:false},{x:330,y:GROUND-95,taken:false}],nextX:510,segment:0,done:false,won:false}}
-export function jump(s:Run){if(!s.done&&s.grounded){s.vy=jumpPower(s.coins);s.grounded=false;return true}return false}
+export function newRun():Run{return {time:0,distance:0,speed:210,y:0,vy:0,grounded:true,airJump:false,hearts:3,coins:0,score:0,boost:0,invulnerable:0,obstacles:[],platforms:[],tokens:[{x:230,y:GROUND-35,taken:false},{x:280,y:GROUND-60,taken:false},{x:330,y:GROUND-95,taken:false}],nextX:510,segment:0,done:false,won:false}}
+export function jump(s:Run,allowAir=false){if(!s.done&&s.grounded){s.vy=jumpPower(s.coins);s.grounded=false;s.airJump=false;return true}if(!s.done&&allowAir&&!s.airJump&&s.y>15){s.airJump=true;s.vy=jumpPower(s.coins)*.68;return true}return false}
+export function fastFall(s:Run){if(!s.done&&!s.grounded){s.vy=-Math.max(700,Math.abs(s.vy));return true}return false}
 function spawn(s:Run,rng:()=>number){
  const x=s.nextX,sector=Math.min(5,1+Math.floor(s.time/30)),platform=sector===1?s.segment%4===3:s.segment%3===2,h=platform?55+Math.min(64,s.time*.75):30+sector*6+Math.floor(rng()*24),w=platform?Math.max(160,s.speed*.72):32+Math.floor(rng()*23);
  if(platform){s.platforms.push({x,w,h});if(sector>1&&s.segment%2===0)s.platforms.push({x:x+w+Math.max(32,s.speed*.13),w:Math.max(110,s.speed*.30),h:Math.min(155,h+32)})}
@@ -28,7 +29,7 @@ export function step(s:Run,dt:number,rng=Math.random){
  if(s.grounded&&s.y>0&&!platforms.some(p=>Math.abs(p.h-s.y)<.1)){s.grounded=false;s.vy=0}
  if(!s.grounded){s.y+=s.vy*dt;s.vy-=1550*dt;
  if(s.y>215){s.y=215;s.vy=Math.min(0,s.vy)}
- if(s.vy<=0){const landing=platforms.filter(p=>old>=p.h&&s.y<=p.h).sort((a,b)=>b.h-a.h)[0];if(landing){s.y=landing.h;s.vy=0;s.grounded=true}else if(s.y<=0){s.y=0;s.vy=0;s.grounded=true}}}
+ if(s.vy<=0){const landing=platforms.filter(p=>old>=p.h&&s.y<=p.h).sort((a,b)=>b.h-a.h)[0];if(landing){s.y=landing.h;s.vy=0;s.grounded=true;s.airJump=false}else if(s.y<=0){s.y=0;s.vy=0;s.grounded=true;s.airJump=false}}}
  for(const o of s.obstacles){if(!o.hit&&o.x<PLAYER_X+PLAYER_W/2-5&&o.x+o.w>PLAYER_X-PLAYER_W/2+5&&s.y<o.h-4){o.hit=true;if(s.invulnerable===0){s.hearts--;s.invulnerable=1.15}}}
  for(const c of s.tokens){if(!c.taken&&Math.abs(c.x-PLAYER_X)<PLAYER_W/2+9&&c.y>GROUND-s.y-PLAYER_H-10&&c.y<GROUND-s.y+8){c.taken=true;s.coins++;s.boost=jumpBonus(s.coins)}}
  s.obstacles=s.obstacles.filter(o=>o.x+o.w>-40);s.platforms=s.platforms.filter(p=>p.x+p.w>-40);s.tokens=s.tokens.filter(c=>c.x>-20&&!c.taken);s.score=Math.floor(s.distance/18)+s.coins*25;

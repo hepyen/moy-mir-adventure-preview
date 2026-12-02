@@ -18,7 +18,8 @@ export function drawAction(c:CanvasRenderingContext2D,s:State){
  if(s.game==='maze'){
   for(let y=10;y<H;y+=60)for(let x=10;x<W-10;x+=60){rr(c,x+1,y+1,58,58,4,'#203c48');line(c,x+8,y+50,x+52,y+50,'#2b4a55');circle(c,x+8,y+8,1.4,'#79929a')}
   for(const b of s.walls){rr(c,b.x+1,b.y+1,b.w-2,b.h-2,4,'#0a1c26');rr(c,b.x+4,b.y+3,b.w-8,b.h-9,3,'#415968');rr(c,b.x+7,b.y+6,b.w-14,6,2,'#627c88');line(c,b.x+8,b.y+38,b.x+b.w-8,b.y+38,'#263b46',3);line(c,b.x+8,b.y+48,b.x+b.w-8,b.y+48,'#6291a0',2)}
-  gate(c,s);for(const h of s.hazards){c.strokeStyle='#ff777355';c.setLineDash([6,5]);c.beginPath();c.moveTo(h.homeX,h.homeY);c.lineTo(h.homeX+h.vx,h.homeY+h.vy);c.stroke();c.setLineDash([]);c.globalAlpha=h.cooldown?0.48:1;drone(c,h.x,h.y,h.r,s.time);c.globalAlpha=1}
+  gate(c,s);for(const h of s.hazards){c.strokeStyle='#ff777355';c.setLineDash([6,5]);c.beginPath();c.moveTo(h.homeX,h.homeY);c.lineTo(h.homeX+h.vx,h.homeY+h.vy);c.stroke();c.setLineDash([]);c.globalAlpha=h.cooldown?0.48:1;drone(c,h.x,h.y,h.r,s.time);c.globalAlpha=1;if(h.warning&&h.aim){const a=h.aim;glow(c,h.x,h.y,31,'#ffae5377');c.setLineDash([3,5]);line(c,h.x,h.y,h.x+a.x*27,h.y+a.y*27,'#ffdc92',3);c.setLineDash([]);circle(c,h.x,h.y-17,4,'#ffcc6b')}}
+  for(const q of s.shots){c.save();glow(c,q.x,q.y,15,'#ff795c77');for(let i=0;i<q.trail.length;i++){const a=q.trail[i];c.globalAlpha=1-i/(q.trail.length+1);circle(c,a.x,a.y,Math.max(1.5,4-i*.45),'#ffb36e')}c.globalAlpha=1;circle(c,q.x,q.y,4.8,'#fff0b8');circle(c,q.x,q.y,2.4,'#ffffff');c.restore()}
  }else if(s.game==='orbit'){
   for(let i=0;i<95;i++){const x=(i*173.7)%W,y=(i*61.3+s.time*(16+i%4*22))%H;circle(c,x,y,i%6===0?1.8:.8,i%6===0?'#b4d8ff':'#5876ab')}
   glow(c,W*.79,90,150,'#8a6cba44');circle(c,W*.79,90,52,'#394778');c.save();c.translate(W*.79,90);c.rotate(-.25);c.strokeStyle='#b8a5da88';c.lineWidth=7;c.beginPath();c.ellipse(0,0,83,20,0,0,Math.PI*2);c.stroke();c.restore();

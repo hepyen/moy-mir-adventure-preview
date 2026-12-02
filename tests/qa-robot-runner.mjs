@@ -1,6 +1,6 @@
 import fs from 'node:fs';import ts from 'typescript';import assert from 'node:assert/strict';
 async function load(path){const js=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;return import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))}
-const {newRun,jump,step,jumpPower,jumpBonus,DURATION,PLAYER_X,GROUND}=await load('src/legacyWorld/runner/engine.ts');
+const {newRun,jump,fastFall,step,jumpPower,jumpBonus,DURATION,PLAYER_X,GROUND}=await load('src/legacyWorld/runner/engine.ts');
 let s=newRun();assert(jump(s));assert(!jump(s));let max=0;for(let i=0;i<120;i++){step(s,1/120,()=>.5);max=Math.max(max,s.y)}assert(max>110&&max<140);assert.equal(s.y,0);
 s=newRun();s.coins=4;s.tokens.push({x:PLAYER_X+1,y:GROUND-30,taken:false});step(s,1/120,()=>.5);assert.equal(s.coins,5);assert(s.boost>0);jump(s);assert.equal(s.vy,jumpPower(5));assert(jumpPower(6)>jumpPower(5));assert(jumpBonus(30)>jumpBonus(5));
 s=newRun();s.platforms.push({x:PLAYER_X-20,w:400,h:70});s.y=90;s.vy=-80;s.grounded=false;for(let i=0;i<60&&!s.grounded;i++)step(s,1/120,()=>.5);assert.equal(s.y,70);assert(s.grounded);assert(jump(s));assert(s.vy>0);console.log('PASS landing, running on platform, jump from platform');
@@ -10,3 +10,8 @@ s=newRun();for(let i=0;i<120*DURATION&&!s.done;i++)step(s,1/120,()=>.5);assert.e
 const {maze,move,repair,flip,newOrbit,orbitStep,N,GAMES}=await load('src/legacyWorld/runner/arcadeEngine.ts');
 assert.equal(GAMES.length,5);for(let k=0;k<100;k++){const m=maze(),seen=new Set([0]),q=[0];while(q.length){const p=q.shift();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const t=move(m.cells,p,dx,dy);if(!seen.has(t)){seen.add(t);q.push(t)}}}assert(seen.has(N*N-1));assert.equal(new Set(m.keys).size,3);assert(m.keys.every(x=>seen.has(x)));let r=repair();assert(!r.cells.every(Boolean));for(const i of r.moves)r.cells=flip(r.cells,i);assert(r.cells.every(Boolean))}
 let o=newOrbit();for(let i=0;i<1200&&!o.done;i++){const incoming=o.objects.find(x=>x.gem&&x.y>.55);if(incoming)o.lane=incoming.lane;orbitStep(o,.05,()=>.5)}assert(o.gems>0);assert(o.lives>0);assert(o.done);console.log('PASS 100 solvable mazes and repair puzzles; orbit collection and survival');
+
+s=newRun();jump(s,true);for(let i=0;i<20;i++)step(s,1/120,()=>.5);assert(jump(s,true));assert(!jump(s,true));assert(fastFall(s)&&s.vy<0);
+const {beginGesture,moveGesture,isTap}=await load('src/legacyWorld/runner/touchControl.ts');
+let g=beginGesture(1,{x:40,y:120},{x:50,y:50},0);assert(isTap(g,100));let a=moveGesture(g,{x:100,y:120});assert.equal(a.axis,1);assert(!isTap(g,100));a=moveGesture(g,{x:100,y:30});assert(a.jump);assert(!moveGesture(g,{x:100,y:10}).jump);
+console.log('PASS runner double jump, fast fall and gesture classification');
