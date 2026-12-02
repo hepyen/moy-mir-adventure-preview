@@ -45,6 +45,7 @@ export function drawAction(c:CanvasRenderingContext2D,s:State){
   if(s.pulseWave>0){c.save();c.globalAlpha=s.pulseWave/.65;c.strokeStyle='#ffe0a2';c.lineWidth=6;c.beginPath();c.arc(s.player.x,s.player.y,(1-s.pulseWave/.65)*Math.hypot(W,H)+10,0,Math.PI*2);c.stroke();c.fillStyle='#ffcb6b22';c.fillRect(0,0,W,H);c.restore()}
  }
  if(s.game==='maze'&&s.dashTime>0){glow(c,s.player.x,s.player.y,36,'#86ddff66');c.strokeStyle='#86ddff';c.lineWidth=2;c.beginPath();c.arc(s.player.x,s.player.y,23,0,Math.PI*2);c.stroke()}
+ if(s.game==='repair'&&s.bonus.shield>0){glow(c,s.player.x,s.player.y,36,'#69dfff55');c.strokeStyle='#80eaff';c.lineWidth=3;c.beginPath();c.arc(s.player.x,s.player.y,29,0,Math.PI*2);c.stroke()}
  if(s.game==='memory'&&s.bonus.shield>0){line(c,0,H-8,W,H-8,'#75e7ff',5)}
  for(const p of s.particles){c.globalAlpha=Math.min(1,p.t*3);circle(c,p.x,p.y,2.8,p.color)}c.globalAlpha=1
  if(s.game!=='memory'){c.fillStyle='#06152288';c.beginPath();c.ellipse(s.player.x,s.player.y+18,18,6,0,0,Math.PI*2);c.fill()}

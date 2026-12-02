@@ -15,3 +15,8 @@ s=newRun();jump(s,true);for(let i=0;i<20;i++)step(s,1/120,()=>.5);assert(jump(s,
 const {beginGesture,moveGesture,isTap}=await load('src/legacyWorld/runner/touchControl.ts');
 let g=beginGesture(1,{x:40,y:120},{x:50,y:50},0);assert(isTap(g,100));let a=moveGesture(g,{x:100,y:120});assert.equal(a.axis,1);assert(!isTap(g,100));a=moveGesture(g,{x:100,y:30});assert(a.jump);assert(!moveGesture(g,{x:100,y:10}).jump);
 console.log('PASS runner double jump, fast fall and gesture classification');
+
+s=newRun();s.coins=9;s.tokens.push({x:PLAYER_X+1,y:GROUND-30,taken:false});step(s,1/120,()=>.5);assert(s.shield>7.9&&s.events.includes('shield'));s.obstacles.push({x:PLAYER_X,w:35,h:50,kind:0,hit:false});step(s,1/120,()=>.5);assert.equal(s.hearts,3);assert.equal(s.shield,0);
+s=newRun();s.coins=19;s.tokens.push({x:PLAYER_X+1,y:GROUND-30,taken:false});step(s,1/120,()=>.5);assert(s.magnet>6.9);s.tokens=[{x:PLAYER_X+85,y:GROUND-90,taken:false}];let x=s.tokens[0].x;step(s,1/120,()=>.5);assert(s.tokens[0].x<x-s.speed/120);
+s=newRun();s.coins=29;s.hearts=2;s.tokens.push({x:PLAYER_X+1,y:GROUND-30,taken:false});step(s,1/120,()=>.5);assert.equal(s.hearts,3);assert(s.events.includes('heart'));
+console.log('PASS runner shield, magnet and repair rewards');

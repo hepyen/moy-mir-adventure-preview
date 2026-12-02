@@ -83,3 +83,9 @@ for(let level=1;level<=8;level++)for(let n=0;n<12;n++){
 console.log('PASS 96 tap-navigation routes through all objectives');
 let f=createStage('repair',1);f.hazards=[];tick(f,dt,{...emptyInput(),jump:true});for(let i=0;i<20;i++)tick(f,dt,emptyInput());tick(f,dt,{...emptyInput(),jump:true});assert(f.airJump&&f.vy<0);const vy=f.vy;tick(f,dt,{...emptyInput(),jump:true});assert(f.vy>vy);
 console.log('PASS double jump cannot repeat indefinitely');
+
+m=createStage('maze',3);m.hazards=[];m.dashCooldown=7;m.collected=2;m.items=[{...m.player,taken:false}];tick(m,dt,emptyInput());assert.equal(m.dashCooldown,0);assert(m.events.includes('phase'));
+f=createStage('repair',1);f.hazards=[];f.collected=2;f.items=[{...f.player,taken:false}];tick(f,dt,emptyInput());assert(f.bonus.shield>4.9);assert(f.events.includes('checkpoint')&&f.events.includes('shield'));
+o=createStage('orbit',1);o.next=100;o.nextBonus=100;o.hazards=[{x:o.player.x+48,y:o.player.y,homeX:0,homeY:0,vx:0,vy:0,r:20,phase:0}];tick(o,dt,emptyInput());assert.equal(o.nearMisses,1);assert(o.events.includes('near'));const score=o.score;tick(o,dt,emptyInput());assert.equal(o.score,score);
+let br=createStage('memory',1);br.launched=true;br.combo=4;br.comboTime=4;br.ball={x:br.bricks[0].x+20,y:br.bricks[0].y+br.bricks[0].h+7};br.ballV={x:0,y:-200};tick(br,dt,emptyInput());assert(br.events.includes('brick')&&br.events.includes('combo'));
+console.log('PASS phase recharge, factory shield, near miss and brick combo');
