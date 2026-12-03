@@ -1,3 +1,4 @@
+import {roundedPath} from './arcadeCompat'
 import {POWERS,type Power} from './actionPower'
 const short:Record<Power,string>={shield:'ЩИТ',magnet:'МАГНИТ',pulse:'ИМПУЛЬС',slow:'МЕДЛЕННО',heart:'ЖИЗНЬ',wide:'ПЛАТФОРМА +',big:'ШАР +',laser:'ЛАЗЕРЫ',bomb:'БОМБА !'}
 export function drawPower(c:CanvasRenderingContext2D,x:number,y:number,k:Power,r=19){
@@ -11,5 +12,5 @@ export function drawPower(c:CanvasRenderingContext2D,x:number,y:number,k:Power,r
  else if(k==='big'){c.arc(0,0,10,0,Math.PI*2);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(-3,-4,3,0,Math.PI*2);c.fill()}
  else if(k==='laser'){c.moveTo(-6,10);c.lineTo(-6,-10);c.moveTo(6,10);c.lineTo(6,-10);c.stroke();c.beginPath();c.moveTo(-10,-4);c.lineTo(-6,-12);c.lineTo(-2,-4);c.moveTo(2,-4);c.lineTo(6,-12);c.lineTo(10,-4);c.stroke()}
  else{c.arc(0,3,9,0,Math.PI*2);c.fill();c.strokeStyle='#ffdc96';c.beginPath();c.moveTo(3,-5);c.quadraticCurveTo(5,-13,11,-11);c.stroke();c.fillStyle='#fff';c.fillRect(-1,-1,2,6);c.fillRect(-1,7,2,2)}
- c.restore();c.save();c.translate(x,y);c.font='bold 14px system-ui';c.textAlign='center';c.textBaseline='middle';const w=c.measureText(short[k]).width+10;const yy=y<r+25?r+12:-r-11;c.fillStyle=k==='bomb'?'#621c2b':'#081e2eee';c.beginPath();c.roundRect(-w/2,yy-9,w,18,5);c.fill();c.fillStyle=p.color;c.fillText(short[k],0,yy);c.restore()
+ c.restore();c.save();c.translate(x,y);c.font='bold 14px system-ui';c.textAlign='center';c.textBaseline='middle';const w=c.measureText(short[k]).width+10;const yy=y<r+25?r+12:-r-11;c.fillStyle=k==='bomb'?'#621c2b':'#081e2eee';c.beginPath();roundedPath(c,-w/2,yy-9,w,18,5);c.fill();c.fillStyle=p.color;c.fillText(short[k],0,yy);c.restore()
 }

@@ -1,12 +1,13 @@
 import {ArcadeWallet,useArcadeWallet} from './runner/ArcadeWallet'
-import {lazy,Suspense,useEffect,useState,useRef} from 'react'
+import {Component,useEffect,useState,useRef,type ReactNode} from 'react'
 import {MECH_MODELS} from './MiroMech'
 import {MIRO_CATALOG,useMiroWardrobe} from './miroWardrobe'
 import {activeMechLook,ownedMechLooks} from './MiroModel'
 import './runner/runner.css'
 import {GAMES,type ArcadeId} from './runner/arcadeEngine'
-const Arcade=lazy(()=>import('./runner/RobotArcade').then(m=>({default:m.RobotArcade})))
-const Runner=lazy(()=>import('./runner/RobotRunner').then(m=>({default:m.RobotRunner})))
+import {RobotArcade as Arcade} from './runner/RobotArcade'
+import {RobotRunner as Runner} from './runner/RobotRunner'
+class ArcadeBoundary extends Component<{children:ReactNode;onClose:()=>void},{error:string}>{state={error:''};static getDerivedStateFromError(e:Error){return {error:e.message||'Ошибка запуска'}};componentDidCatch(e:Error){console.error('Arcade launch',e)}render(){return this.state.error?<div className="arcade-launch-error" role="alert"><strong>Не удалось открыть игру</strong><small>{this.state.error}</small><button onClick={this.props.onClose}>Вернуться в гараж</button></div>:this.props.children}}
 export function RobotPlayPanel({userId,worldNumber,soundEnabled}:{userId:string;worldNumber:number;soundEnabled:boolean}){
  const store=useMiroWardrobe(),[open,setOpen]=useState<'runner'|ArcadeId|null>(null),[useActive,setUseActive]=useState(false)
  const wallet=useArcadeWallet(userId),openingEpoch=useRef(0)
@@ -22,5 +23,5 @@ export function RobotPlayPanel({userId,worldNumber,soundEnabled}:{userId:string;
  {skins.length>0&&<div className="robot-play-skins">{skins.map(i=><button type="button" key={i.id} disabled={store.parent||store.busy} aria-pressed={look.skin===i.id} onClick={()=>{if(store.wardrobe.skin!==i.id)void store.equip(i,false)}}><img src={import.meta.env.BASE_URL+'miro/mechs/'+MECH_MODELS[i.id]+'.jpg'} alt=""/><span>{i.label.split(' · ')[0]}</span><small>{look.skin===i.id?'✓ Активен':'Выбрать'}</small></button>)}</div>}
  <div className="arcade-menu"><strong>🎮 Аркада роботов</strong><ArcadeWallet wallet={wallet} userId={userId}/><label className="arcade-robot-choice"><input type="checkbox" checked={useActive} onChange={e=>setUseActive(e.target.checked)}/> Во всех играх использовать активного робота</label>{GAMES.map(g=><button key={g.id} disabled={store.busy||(!wallet.parent&&(!wallet.ready||!!wallet.data.pending))} onClick={()=>{openingEpoch.current=wallet.data.epoch;setOpen(g.id)}}><span className="arcade-menu-icon">{g.icon}</span><span><b>{g.name}</b><small>{g.desc}</small><small>Робот: {nameFor(g.id)}</small></span><b>▶</b></button>)}</div>
  {store.notice&&!store.busy&&store.notice.startsWith('Не удалось')&&<small role="alert">{store.notice}</small>}
- {open&&<Suspense fallback={<p>Загружаем трассу…</p>}>{open==='runner'?<Runner look={look} userId={userId} worldNumber={worldNumber} soundEnabled={soundEnabled} onScore={(id,n)=>wallet.submit('runner',id,n,openingEpoch.current)} onClose={()=>setOpen(null)}/>:<Arcade game={open} look={lookFor(open)} userId={userId} soundEnabled={soundEnabled} onScore={(id,n)=>wallet.submit(open,id,n,openingEpoch.current)} onClose={()=>setOpen(null)}/>}</Suspense>}</section>
+ {open&&<ArcadeBoundary key={open} onClose={()=>setOpen(null)}>{open==='runner'?<Runner look={look} userId={userId} worldNumber={worldNumber} soundEnabled={soundEnabled} onScore={(id,n)=>wallet.submit('runner',id,n,openingEpoch.current)} onClose={()=>setOpen(null)}/>:<Arcade game={open} look={lookFor(open)} userId={userId} soundEnabled={soundEnabled} onScore={(id,n)=>wallet.submit(open,id,n,openingEpoch.current)} onClose={()=>setOpen(null)}/>}</ArcadeBoundary>}</section>
 }

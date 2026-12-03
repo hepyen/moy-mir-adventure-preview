@@ -1,6 +1,7 @@
+import {roundedPath} from './arcadeCompat'
 import {drawPower} from './powerArt'
 import {cameraX,trapActive,trapWarning,factoryBossOpen,type State} from './actionEngine'
-const rr=(c:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,r:number,fill:string)=>{c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+const rr=(c:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,r:number,fill:string)=>{c.fillStyle=fill;c.beginPath();roundedPath(c,x,y,w,h,r);c.fill()}
 const line=(c:CanvasRenderingContext2D,x:number,y:number,X:number,Y:number,color:string,w=1)=>{c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
 const circle=(c:CanvasRenderingContext2D,x:number,y:number,r:number,color:string)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
 function glow(c:CanvasRenderingContext2D,x:number,y:number,r:number,color:string){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'#00000000');circle(c,x,y,r,g as unknown as string)}
