@@ -1,18 +1,21 @@
 import type {Sound} from './arcadeSound'
 import {POWERS,powerOrder,type Power} from './actionPower'
 export type Game='maze'|'orbit'|'repair'|'memory'
-export const W=720,H=440,MAX_STAGE=8
-export const stages=(game:Game)=>game==='maze'||game==='orbit'?8:6
+export const W=720,H=440,MAX_STAGE=12
+export const stages=(game:Game)=>12
 export const dimensions=(game:Game)=>game==='maze'?{w:440,h:560}:game==='repair'?{w:W,h:H}:{w:480,h:620}
 export type Point={x:number;y:number}
 type Rect=Point&{w:number;h:number}
 type Hazard=Point&{vx:number;vy:number;r:number;phase:number;homeX:number;homeY:number;cooldown?:number;patrol?:number[];kind?:number;fireDelay?:number;warning?:number;aim?:Point;passed?:boolean}
 type Item=Point&{taken:boolean;power?:Power}
 export type Pulse=Point&{vx:number;vy:number;life:number;bounces:number;trail:Point[];trailTimer:number}
-type Brick=Rect&{hp:number;max:number}
+type Brick=Rect&{hp:number;max:number;core?:boolean}
+export type Trap=Point&{r:number;phase:number;period:number}
+export const trapActive=(t:Trap,time:number)=>((time+t.phase)%t.period)>=t.period-1.15
+export const trapWarning=(t:Trap,time:number)=>((time+t.phase)%t.period)>=t.period-2.0
 export type Input={x:number;y:number;jump:boolean;action:boolean;target:Point|null;route?:boolean}
 export const emptyInput=():Input=>({x:0,y:0,jump:false,action:false,target:null})
-export type State={game:Game;level:number;lives:number;score:number;time:number;limit:number;stageDone:boolean;lost:boolean;player:Point;checkpoint:Point;worldWidth:number;width:number;height:number;vx:number;vy:number;grounded:boolean;airJump:boolean;jumpBuffer:number;coyote:number;invuln:number;walls:Rect[];items:Item[];hazards:Hazard[];gate:Rect;next:number;total:number;collected:number;ball:Point;ballV:Point;launched:boolean;bricks:Brick[];paddle:number;wide:number;laserNext:number;beams:number;flash:number;message:string;bonus:Record<Power,number>;bonusNotice:string;noticeTime:number;nextBonus:number;bonusIndex:number;pulseWave:number;dashCooldown:number;dashTime:number;guardCells:number[];shots:Pulse[];events:Sound[];nearMisses:number;combo:number;comboTime:number;maxCombo:number;bonusBag:Power[];dropCount:number;particles:(Point&{vx:number;vy:number;t:number;color:string})[]}
+export type State={game:Game;level:number;lives:number;score:number;time:number;limit:number;stageDone:boolean;lost:boolean;player:Point;checkpoint:Point;worldWidth:number;width:number;height:number;vx:number;vy:number;grounded:boolean;airJump:boolean;jumpBuffer:number;coyote:number;invuln:number;walls:Rect[];items:Item[];hazards:Hazard[];gate:Rect;next:number;total:number;collected:number;ball:Point;ballV:Point;launched:boolean;bricks:Brick[];paddle:number;wide:number;laserNext:number;beams:number;flash:number;message:string;bonus:Record<Power,number>;bonusNotice:string;noticeTime:number;nextBonus:number;bonusIndex:number;pulseWave:number;dashCooldown:number;dashTime:number;guardCells:number[];traps:Trap[];shots:Pulse[];events:Sound[];nearMisses:number;combo:number;comboTime:number;maxCombo:number;bonusBag:Power[];dropCount:number;particles:(Point&{vx:number;vy:number;t:number;color:string})[]}
 export const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v))
 const near=(a:Point,b:Point,r:number)=>Math.hypot(a.x-b.x,a.y-b.y)<r
 const intersects=(p:Point,r:number,b:Rect)=>p.x+r>b.x&&p.x-r<b.x+b.w&&p.y+r>b.y&&p.y-r<b.y+b.h
@@ -22,18 +25,18 @@ function collect(s:State,p:Point){s.collected++;s.events.push('collect');if(s.ga
 function hit(s:State){if(s.invuln>0||s.bonus.shield>0||s.dashTime>0||s.stageDone||s.lost)return;s.lives--;s.events.push('hit');s.combo=0;s.comboTime=0;s.invuln=1.6;s.flash=.3;burst(s,s.player.x,s.player.y,'#ff836d');if(!s.lives)s.lost=true}
 function complete(s:State){if(!s.stageDone&&!s.lost){s.score+=250+s.lives*100;s.stageDone=true;s.events.push('win');burst(s,s.player.x,s.player.y,'#7effc6')}}
 export function createStage(game:Game,level=1,lives=3,score=0,rng=Math.random):State{
- const d=dimensions(game);const s:State={game,level,lives,score,time:0,limit:game==='orbit'?30+Math.floor((level-1)/2)*5:game==='memory'?0:100+level*5,stageDone:false,lost:false,player:{x:50,y:50},checkpoint:{x:50,y:50},worldWidth:d.w,width:d.w,height:d.h,vx:0,vy:0,grounded:false,airJump:false,jumpBuffer:0,coyote:0,invuln:0,walls:[],items:[],hazards:[],gate:{x:0,y:0,w:0,h:0},next:.6,total:0,collected:0,ball:{x:360,y:356},ballV:{x:0,y:0},launched:false,bricks:[],paddle:112,wide:0,laserNext:0,beams:0,flash:0,message:'',bonus:{shield:0,pulse:0,magnet:0,slow:0,heart:0,wide:0,big:0,laser:0,bomb:0},bonusNotice:'',noticeTime:0,nextBonus:2.4,bonusIndex:0,pulseWave:0,dashCooldown:0,dashTime:0,guardCells:[],shots:[],events:[],nearMisses:0,combo:0,comboTime:0,maxCombo:0,bonusBag:[...powerOrder],dropCount:0,particles:[]}
+ const d=dimensions(game);const s:State={game,level,lives,score,time:0,limit:game==='orbit'?30+Math.floor((level-1)/2)*4:game==='memory'?0:100+level*5,stageDone:false,lost:false,player:{x:50,y:50},checkpoint:{x:50,y:50},worldWidth:d.w,width:d.w,height:d.h,vx:0,vy:0,grounded:false,airJump:false,jumpBuffer:0,coyote:0,invuln:0,walls:[],items:[],hazards:[],gate:{x:0,y:0,w:0,h:0},next:.6,total:0,collected:0,ball:{x:360,y:356},ballV:{x:0,y:0},launched:false,bricks:[],paddle:112,wide:0,laserNext:0,beams:0,flash:0,message:'',bonus:{shield:0,pulse:0,magnet:0,slow:0,heart:0,wide:0,big:0,laser:0,bomb:0},bonusNotice:'',noticeTime:0,nextBonus:2.4,bonusIndex:0,pulseWave:0,dashCooldown:0,dashTime:0,guardCells:[],traps:[],shots:[],events:[],nearMisses:0,combo:0,comboTime:0,maxCombo:0,bonusBag:[...powerOrder],dropCount:0,particles:[]}
  if(game==='maze'){
   const cols=7,rows=9,cw=60,ch=60,ox=10,oy=10,cells=Array(cols*rows).fill(1),stack=[0];cells[0]=0
   while(stack.length){const a=stack[stack.length-1],x=a%cols,y=Math.floor(a/cols),ns=[[2,0],[-2,0],[0,2],[0,-2]].filter(([dx,dy])=>x+dx>=0&&x+dx<cols&&y+dy>=0&&y+dy<rows&&cells[a+dx+dy*cols]);if(!ns.length){stack.pop();continue}const [dx,dy]=ns[Math.floor(rng()*ns.length)],b=a+dx+dy*cols;cells[a+(dx+dy*cols)/2]=0;cells[b]=0;stack.push(b)}
   // Braid the maze: connect dead ends and add alternate routes, not isolated pockets.
   const neighbors=(i:number)=>{const x=i%cols,y=Math.floor(i/cols);return [[1,0],[-1,0],[0,1],[0,-1]].flatMap(([dx,dy])=>x+dx>=0&&x+dx<cols&&y+dy>=0&&y+dy<rows?[i+dx+dy*cols]:[])}
   for(let i=0;i<cells.length;i++)if(!cells[i]&&neighbors(i).filter(j=>!cells[j]).length===1){const options=neighbors(i).filter(j=>cells[j]&&neighbors(j).some(k=>k!==i&&!cells[k]));if(options.length)cells[options[Math.floor(rng()*options.length)]]=0}
-  for(let i=0;i<cells.length;i++)if(cells[i]&&neighbors(i).filter(j=>!cells[j]).length>=2&&rng()<.22)cells[i]=0
+  for(let i=0;i<cells.length;i++)if(cells[i]&&neighbors(i).filter(j=>!cells[j]).length>=2&&rng()<Math.max(.09,.24-level*.012))cells[i]=0
   const p=(i:number)=>({x:ox+(i%cols+.5)*cw,y:oy+(Math.floor(i/cols)+.5)*ch})
   const open=cells.map((v,i)=>!v&&i>0&&i!==cells.length-1?i:-1).filter(i=>i>=0)
   for(let i=0;i<cells.length;i++)if(cells[i])s.walls.push({x:ox+i%cols*cw,y:oy+Math.floor(i/cols)*ch,w:cw,h:ch})
-  s.player=p(0);const exit=p(cells.length-1);s.gate={x:exit.x-22,y:exit.y-22,w:44,h:44};s.total=Math.min(8,3+Math.floor((level-1)*.8))
+  s.player=p(0);const exit=p(cells.length-1);s.gate={x:exit.x-22,y:exit.y-22,w:44,h:44};s.total=Math.min(11,3+Math.floor((level-1)*.75))
   const required=[0,cells.length-1]
   for(let i=0;i<s.total;i++){const k=Math.floor(rng()*open.length),id=open.splice(k,1)[0];required.push(id);s.items.push({...p(id),taken:false})}
   // Only patrol edges that can be removed entirely without disconnecting any objective.
@@ -42,17 +45,19 @@ export function createStage(game:Game,level=1,lives=3,score=0,rng=Math.random):S
   const edges:number[][]=[]
   for(const a of open)if(a%cols+Math.floor(a/cols)>=3)for(const b of neighbors(a))if(b>a&&open.includes(b)&&b%cols+Math.floor(b/cols)>=3)edges.push([a,b])
   for(let i=edges.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[edges[i],edges[j]]=[edges[j],edges[i]]}
-  const count=Math.min(5,1+Math.floor((level-1)/2))
+  const count=Math.min(6,1+Math.floor((level-1)/2))
   for(const [a,b] of edges){if(s.hazards.length>=count)break;if(blocked.has(a)||blocked.has(b)||!connected([a,b]))continue;const A=p(a),B=p(b);blocked.add(a);blocked.add(b);const h=hazard(A.x,A.y,B.x-A.x,B.y-A.y,12,rng()*6.28);h.patrol=[a,b];h.fireDelay=2.8+s.hazards.length*1.35+rng();s.hazards.push(h)}
+  // Electrified side corridors: never remove the last safe path to an objective.
+  if(level>=4){for(const i of open){if(s.traps.length>=Math.min(4,Math.floor(level/3)))break;if(blocked.has(i)||required.includes(i)||i%cols+Math.floor(i/cols)<3||!connected([i]))continue;blocked.add(i);s.traps.push({...p(i),r:23,phase:rng()*4,period:4.5})}}
   s.guardCells=[...blocked]
   const safe=open.filter(i=>!blocked.has(i)&&!required.includes(i)&&connected([],i))
   // Optional capsules do not count as required batteries.
   for(const power of (level>=3?['shield','heart']:['shield']) as Power[]){if(safe.length){const i=safe.splice(Math.floor(rng()*safe.length),1)[0];s.items.push({...p(i),taken:false,power})}}
 
- }else if(game==='orbit'){s.player={x:d.w/2,y:d.h-100};s.total=6+level*2}
+ }else if(game==='orbit'){s.player={x:d.w/2,y:d.h-100};s.total=6+Math.min(20,level*2)}
  else if(game==='repair'){
-  s.player={x:55,y:400};s.checkpoint={...s.player};s.grounded=true;s.limit=100+level*5
-  const routes=[[335,260,185,120,190,265,330,260,185,110,180,255],[340,260,180,100,175,250,325,255,175,95,170,250,175],[340,265,185,105,185,260,335,255,175,100,180,255,180,105]];const heights=[...routes[(level-1)%3],...Array.from({length:Math.max(0,level-3)*3},(_,i)=>[185,255,325,255,185,110][i%6])];if(level>3){const last=routes[(level-1)%3].at(-1)!;for(let i=routes[(level-1)%3].length;i<heights.length;i++)heights[i]=Math.max(100,Math.min(340,(i===routes[(level-1)%3].length?last:heights[i-1])+(i%4<2?65:-65)))}
+  s.player={x:55,y:400};s.checkpoint={...s.player};s.grounded=true;s.limit=100+level*8
+  const routes=[[335,260,185,120,190,265,330,260,185,110,180,255],[340,260,180,100,175,250,325,255,175,95,170,250,175],[340,265,185,105,185,260,335,255,175,100,180,255,180,105]];const heights=[...routes[(level-1)%3],...Array.from({length:Math.min(18,Math.max(0,level-3)*2)},(_,i)=>[185,255,325,255,185,110][i%6])];if(level>3){const last=routes[(level-1)%3].at(-1)!;for(let i=routes[(level-1)%3].length;i<heights.length;i++)heights[i]=Math.max(100,Math.min(340,(i===routes[(level-1)%3].length?last:heights[i-1])+(i%4<2?65:-65)))}
   const platforms:Rect[]=[];let x=105
   for(let i=0;i<heights.length;i++){const w=120+((i*37+level*21)%58);platforms.push({x,y:heights[i],w,h:14});x+=w+42+((i*17+level*12)%28)}
   s.worldWidth=x+90;s.walls=[{x:0,y:420,w:s.worldWidth,h:20},...platforms]
@@ -61,10 +66,18 @@ export function createStage(game:Game,level=1,lives=3,score=0,rng=Math.random):S
   const p=platforms[platforms.length-1];s.gate={x:p.x+p.w/2-22,y:p.y-60,w:44,h:60}
   for(let i=0;i<platforms.length-1;i+=2){const a=platforms[i];s.hazards.push(hazard(a.x+a.w/2,397,45+level*15,0,15,i*.8))}
   for(let i=3;i<platforms.length-1;i+=4){const a=platforms[i];s.hazards.push(hazard(a.x+a.w/2,a.y-18,Math.min(32,a.w/4),0,13,i*.8))}
+  // Moving overhead crushers appear in later areas. Each is offset from chip/checkpoint platforms.
+  if(level>=4)for(let i=5;i<platforms.length-1;i+=Math.max(4,9-Math.floor(level/2))){if(i%2===0)continue;const a=platforms[i],h=hazard(a.x+a.w*.72,a.y-100,0,65,17,i*.85);h.kind=3;s.hazards.push(h)}
+  if(level>=7)for(let i=7;i<platforms.length-1;i+=6){const a=platforms[i];s.traps.push({x:a.x+a.w*.2,y:a.y-12,r:21,phase:i*.38,period:4.8})}
 
  }else{
   s.player={x:d.w/2,y:d.h-42};s.ball={x:d.w/2,y:d.h-80};s.total=0;s.limit=0
-  for(let row=0;row<Math.min(9,3+level);row++)for(let col=0;col<7;col++){if(level%3===2&&(row+col)%5===0)continue;const hp=level>=5&&(row*3+col)%7===0?3:level>1&&(row+col)%4===0?2:1;s.bricks.push({x:15+col*65,y:34+row*35,w:59,h:27,hp,max:hp})}
+  const rows=Math.min(8,3+level),pattern=level-1
+  for(let row=0;row<rows;row++)for(let col=0;col<7;col++){
+   if(pattern===1&&(row+col)%5===0||pattern===2&&Math.abs(col-3)>Math.min(3,row+1)||pattern===3&&row%2===1&&col%3===1||pattern===4&&Math.abs(col-3)+Math.abs(row-(rows-1)/2)>4.8||pattern===5&&(row===2||row===5)&&col!==0&&col!==6||pattern===6&&row>0&&row<rows-1&&col>0&&col<6&&col!==3||pattern===7&&row%3===1&&Math.abs(col-3)<2||pattern===8&&Math.abs(col-3)>Math.min(3,Math.floor(row/2)+1)||pattern===9&&row%2===1&&col%2===0||pattern===10&&Math.abs(col-3)+Math.abs(row-(rows-1)/2)>4.4||pattern===11&&row>0&&row<rows-1&&Math.abs(col-3)===1)continue
+   const core=level>=7&&col===3&&row===0, hp=core?4:level>=5&&(row*3+col)%7===0?3:level>1&&(row+col)%4===0?2:1
+   s.bricks.push({x:15+col*65,y:34+row*35,w:59,h:27,hp,max:hp,core})
+  }
   s.total=s.bricks.length
  }
  return s
@@ -127,6 +140,7 @@ export function tick(s:State,dt:number,input:Input,rng=Math.random){
   if(input.target){const target=input.route?mazeWaypoint(s,input.target):input.target;if(target){const a=target.x-p.x,b=target.y-p.y,m=Math.hypot(a,b);if(m>3){dx=a/m;dy=b/m}else{dx=dy=0}}else dx=dy=0}
   if(input.action&&s.dashCooldown<=0){s.dashTime=3;s.dashCooldown=9;s.events.push('phase');s.bonusNotice="Фазовый проход";s.noticeTime=2}
   const speed=s.dashTime>0?225:185;slide(s,dx*speed*dt,dy*speed*dt)
+  for(const t of s.traps)if(trapActive(t,s.time)&&near(p,t,t.r+12))hit(s)
   for(const h of s.hazards){const k=(Math.sin(s.time*(.75+s.level*.07)+h.phase)+1)/2;h.x=h.homeX+k*h.vx;h.y=h.homeY+k*h.vy;h.cooldown=Math.max(0,(h.cooldown||0)-dt);if(near(p,h,25)&&!h.cooldown){hit(s);h.cooldown=4;s.invuln=Math.max(s.invuln,2.4)}guardFire(s,h,dt)}
   stepMazeShots(s,dt)
   for(const i of s.items)if(!i.taken&&near(p,i,27)){i.taken=true;if(i.power)applyPower(s,i.power);else collect(s,i)}
@@ -136,9 +150,10 @@ export function tick(s:State,dt:number,input:Input,rng=Math.random){
   if(target){const d=Math.hypot(target.x-p.x,target.y-p.y),k=Math.min(1,290*dt/Math.max(1,d));p.x+= (target.x-p.x)*k;p.y+=(target.y-p.y)*k}else{p.x+=input.x/mag*260*dt;p.y+=input.y/mag*260*dt}
   p.x=clamp(p.x,24,s.width-24);p.y=clamp(p.y,35,s.height-35)
   s.next-=dt;if(s.next<=0){
-   const x=35+rng()*(s.width-70),v=135+levelSpeed(s.level,s.time),pattern=s.level>=4&&rng()<.12+s.level*.012?2:1;
-   for(let j=0;j<pattern;j++){const h=hazard(j?clamp(x+(x<s.width/2?135:-135),32,s.width-32):x,-35-j*85,(rng()-.5)*(45+s.level*8),v*(.8+rng()*.35),15+rng()*12);h.kind=Math.floor(rng()*3);s.hazards.push(h)}
-   const gx=clamp(x+(x<s.width/2?125:-125),30,s.width-30);s.items.push({x:gx,y:-35,taken:false});if(s.level>=3&&rng()<.22)s.items.push({x:clamp(gx+(gx<s.width/2?45:-45),25,s.width-25),y:-90,taken:false});s.next=Math.max(.68,1.22-s.level*.045-s.time*.003)
+   const wave=Math.floor(s.time/7)%3,formation=s.level>=5?wave:0;
+   const x=35+rng()*(s.width-70),v=135+levelSpeed(s.level,s.time),pattern=formation===2?3:s.level>=4&&rng()<.12+s.level*.012?2:1;
+   for(let j=0;j<pattern;j++){const h=hazard(j?clamp(x+(x<s.width/2?1:-1)*j*110,32,s.width-32):x,-35-j*100,formation===1?(j%2?1:-1)*(65+s.level*5):(rng()-.5)*(45+s.level*6),v*(.8+rng()*.28),15+rng()*12);h.kind=formation===1?1:formation===2?2:Math.floor(rng()*3);s.hazards.push(h)}
+   const gx=clamp(x+(x<s.width/2?125:-125),30,s.width-30);s.items.push({x:gx,y:-35,taken:false});if(s.level>=3&&rng()<.22)s.items.push({x:clamp(gx+(gx<s.width/2?45:-45),25,s.width-25),y:-90,taken:false});s.next=Math.max(.78,1.25-s.level*.031-s.time*.002)
   }
   s.nextBonus-=dt;if(s.nextBonus<=0){if(!s.bonusBag.length){s.bonusBag=[...powerOrder];for(let j=s.bonusBag.length-1;j>0;j--){const k=Math.floor(rng()*(j+1));[s.bonusBag[j],s.bonusBag[k]]=[s.bonusBag[k],s.bonusBag[j]]}}const power=s.bonusBag.shift()!;s.bonusIndex++;s.items.push({x:clamp(s.player.x+(rng()-.5)*140,48,s.width-48),y:-28,taken:false,power});s.nextBonus=4.2+rng()*1.2}
   const slow=s.bonus.slow>0?.48:1
@@ -159,7 +174,8 @@ export function tick(s:State,dt:number,input:Input,rng=Math.random){
   if(s.jumpBuffer>0&&(s.grounded||s.coyote>0||!s.airJump)){const ground=s.grounded||s.coyote>0;s.vy=ground?-490:-390;s.grounded=false;s.coyote=0;s.airJump=!ground;s.jumpBuffer=0;s.events.push(ground?'jump':'double');if(!ground){burst(s,p.x,p.y+18,'#8de6ff');s.bonusNotice='Двойной прыжок';s.noticeTime=1.2}}
   if(s.grounded&&!s.walls.some(b=>Math.abs(p.y+20-b.y)<2&&p.x+12>b.x&&p.x-12<b.x+b.w))s.grounded=false
   if(!s.grounded){s.vy+=960*dt;p.y+=s.vy*dt;if(s.vy>=0){const b=s.walls.filter(b=>old+20<=b.y+2&&p.y+20>=b.y&&p.x+12>b.x&&p.x-12<b.x+b.w).sort((a,b)=>a.y-b.y)[0];if(b){p.y=b.y-20;s.vy=0;s.grounded=true;s.airJump=false;s.events.push('land')}}}
-  for(const h of s.hazards){h.x=h.homeX+Math.sin(s.time*(1.2+s.level*.2)+h.phase)*h.vx;if(near(p,h,29)){const before=s.lives;hit(s);if(s.lives<before){p.x=s.checkpoint.x;p.y=s.checkpoint.y;s.vy=0;s.grounded=true;s.airJump=false;s.jumpBuffer=0;s.invuln=2.4}}}
+  for(const h of s.hazards){h.x=h.homeX+Math.sin(s.time*(1.2+s.level*.14)+h.phase)*h.vx;h.y=h.homeY+Math.sin(s.time*1.65+h.phase)*h.vy;if(near(p,h,29)){const before=s.lives;hit(s);if(s.lives<before){p.x=s.checkpoint.x;p.y=s.checkpoint.y;s.vy=0;s.grounded=true;s.airJump=false;s.jumpBuffer=0;s.invuln=2.4}}}
+  for(const t of s.traps)if(trapActive(t,s.time)&&near(p,t,t.r+10)){const before=s.lives;hit(s);if(s.lives<before){p.x=s.checkpoint.x;p.y=s.checkpoint.y;s.vy=0;s.grounded=true;s.airJump=false;s.invuln=2.4}}
   for(const i of s.items)if(!i.taken&&near(p,i,31)){i.taken=true;if(i.power){applyPower(s,i.power);continue}collect(s,i);const support=s.walls.find(b=>i.x>b.x&&i.x<b.x+b.w&&Math.abs(i.y+36-b.y)<2);if(support)s.checkpoint={x:i.x,y:support.y-20}}
   if(s.collected===s.total&&intersects(p,14,s.gate))complete(s)
  }else{
@@ -168,7 +184,7 @@ export function tick(s:State,dt:number,input:Input,rng=Math.random){
   if(s.bonus.laser>0){s.laserNext-=dt;if(s.laserNext<=0){s.laserNext=.6;s.beams=.12;s.events.push('laser');for(const x of [p.x-s.paddle*.35,p.x+s.paddle*.35]){const b=s.bricks.filter(b=>b.hp>0&&x>=b.x&&x<=b.x+b.w).sort((a,b)=>b.y-a.y)[0];if(b)damageBrick(s,b,rng)}}}
   if(s.wide>0){s.wide-=dt;if(s.wide<=0)s.paddle=112}
   const b=s.ball,v=s.ballV,r=s.bonus.big>0?15:8,py=s.height-55
-  if(!s.launched){b.x=p.x;b.y=s.height-80;if(input.action){s.launched=true;s.events.push('launch');v.x=105*(rng()<.5?-1:1);v.y=-315-s.level*20}}
+  if(!s.launched){b.x=p.x;b.y=s.height-80;if(input.action){s.launched=true;s.events.push('launch');v.x=105*(rng()<.5?-1:1);v.y=-315-Math.min(7,s.level)*18}}
   else{
    const oldX=b.x,oldY=b.y;b.x+=v.x*dt;b.y+=v.y*dt
    if(b.x<r){b.x=r;v.x=Math.abs(v.x)}if(b.x>s.width-r){b.x=s.width-r;v.x=-Math.abs(v.x)}if(b.y<r){b.y=r;v.y=Math.abs(v.y)}
@@ -181,7 +197,7 @@ export function tick(s:State,dt:number,input:Input,rng=Math.random){
  if(s.limit>0&&s.game!=='orbit'&&s.time>=s.limit&&!s.stageDone){s.message='Время закончилось';s.lost=true}
 }
 const pyFor=(s:State)=>s.height-55
-const levelSpeed=(level:number,time:number)=>level*13+time*1.8
+const levelSpeed=(level:number,time:number)=>Math.min(10,level)*11+time*1.4
 
 export function cameraX(s:State){return s.game==='repair'?clamp(s.player.x-W*.36,0,Math.max(0,s.worldWidth-W)):0}
 
@@ -192,11 +208,18 @@ export function applyPower(s:State,power:Power){
  else s.bonus[power]=p.duration
 }
 export const stageName=(game:Game,level:number)=>({
- maze:['Входной шлюз','Жилой сектор','Лаборатория','Хранилище','Грузовой отсек','Реактор','Командный центр','Эвакуация'],
- orbit:['Орбита','Пыль кометы','Каменный пояс','Ледяное поле','Двойной поток','Красная туманность','Метеорный шторм','Дальний рубеж'],
- repair:['Склад','Конвейер','Цех','Энергоблок','Вентиляция','Верхняя станция'],
- memory:['Разминка','Кристаллы','Барьер','Усиленная броня','Тройные блоки','Реактор']
+ maze:['Входной шлюз','Жилой сектор','Лаборатория','Хранилище','Грузовой отсек','Реактор','Командный центр','Эвакуация','Электросеть','Карантин','Главный сервер','Последний шлюз'],
+ orbit:['Орбита','Пыль кометы','Каменный пояс','Ледяное поле','Двойной поток','Красная туманность','Метеорный шторм','Дальний рубеж','Двойные кометы','Обломки станции','Кольца гиганта','Граница системы'],
+ repair:['Склад','Конвейер','Цех','Энергоблок','Вентиляция','Верхняя станция','Прессовый цех','Линия высокого напряжения','Шахта лифта','Сборочный комплекс','Аварийный реактор','Крыша завода'],
+ memory:['Разминка','Кристаллы','Барьер','Усиленная броня','Тройные блоки','Реактор','Энергокристалл','Броневая башня','Пирамида','Сотовая сеть','Алмазное ядро','Последний реактор']
 }[game][level-1]||'Миссия')
+
+export function missionHint(game:Game,level:number){
+ if(game==='maze')return level>=9?'Высокое напряжение · обходи красные плитки, береги фазу':level>=4?'Ловушки предупреждают жёлтым · ищи безопасный обход':'Собери батареи · зелёный шлюз откроется'
+ if(game==='orbit')return level>=9?'Тройные потоки · держи свободный путь к отступлению':level>=5?'Боковые потоки чередуются с метеорами':'Собери норму кристаллов и продержись до конца'
+ if(game==='repair')return level>=7?'Прессы и электричество · прыгай между безопасными площадками':level>=4?'Следи за вертикальными прессами и пилами':'Чипы отмечают контрольные точки'
+ return level>=7?'Уничтожь бронированное ядро · поймай лазеры':level>=3?'Усиленные блоки требуют нескольких ударов':'Отражай шар и лови бонусы'
+}
 
 export function breakoutPower(s:State,k:Power){
  s.bonusNotice=POWERS[k].label;s.noticeTime=2.5;s.events.push(k)
@@ -211,5 +234,5 @@ export function breakoutPower(s:State,k:Power){
 export function damageBrick(s:State,b:Brick,rng=Math.random,damage=1){
  if(b.hp<=0)return;b.hp=Math.max(0,b.hp-damage);s.events.push('brick');s.combo++;s.comboTime=4;s.score+=50;burst(s,b.x+b.w/2,b.y+b.h/2,'#ffcf70')
  if(s.combo%5===0){s.score+=s.combo*10;s.events.push('combo');s.bonusNotice='Серия ×'+s.combo;s.noticeTime=1.5}
- if(b.hp===0){s.collected++;if(s.collected%3===0){const bag:Power[]=['wide','big','laser','slow','shield','heart','bomb'];const power=s.dropCount<3?bag[s.dropCount]:bag[Math.floor(rng()*bag.length)];s.dropCount++;s.items.push({x:b.x+b.w/2,y:b.y+b.h,taken:false,power})}}
+ if(b.hp===0){s.collected++;if(b.core){s.bonusNotice='Ядро разрушено!';s.noticeTime=2;s.items.push({x:b.x+b.w/2,y:b.y+b.h,taken:false,power:'laser'})}else if(s.collected%3===0){const bag:Power[]=['wide','big','laser','slow','shield','heart','bomb'];const power=s.dropCount<3?bag[s.dropCount]:bag[Math.floor(rng()*bag.length)];s.dropCount++;s.items.push({x:b.x+b.w/2,y:b.y+b.h,taken:false,power})}}
 }

@@ -4,8 +4,8 @@ const {newRun,jump,fastFall,step,jumpPower,jumpBonus,DURATION,PLAYER_X,GROUND}=a
 let s=newRun();assert(jump(s));assert(!jump(s));let max=0;for(let i=0;i<120;i++){step(s,1/120,()=>.5);max=Math.max(max,s.y)}assert(max>110&&max<140);assert.equal(s.y,0);
 s=newRun();s.coins=4;s.tokens.push({x:PLAYER_X+1,y:GROUND-30,taken:false});step(s,1/120,()=>.5);assert.equal(s.coins,5);assert(s.boost>0);jump(s);assert.equal(s.vy,jumpPower(5));assert(jumpPower(6)>jumpPower(5));assert(jumpBonus(30)>jumpBonus(5));
 s=newRun();s.platforms.push({x:PLAYER_X-20,w:400,h:70});s.y=90;s.vy=-80;s.grounded=false;for(let i=0;i<60&&!s.grounded;i++)step(s,1/120,()=>.5);assert.equal(s.y,70);assert(s.grounded);assert(jump(s));assert(s.vy>0);console.log('PASS landing, running on platform, jump from platform');
-s=newRun();let lastSpeed=0,heights=new Set(),platformCount=0;for(let i=0;i<120*(DURATION+1)&&!s.done;i++){const o=s.obstacles.find(o=>!o.hit&&o.x+o.w>PLAYER_X&&o.x-PLAYER_X<s.speed*.28);if(o&&s.grounded)jump(s);step(s,1/120,()=>.5);assert(s.baseSpeed>=lastSpeed);lastSpeed=s.baseSpeed;for(const c of s.tokens){heights.add(Math.round(c.y));for(const o of [...s.obstacles,...s.platforms])assert(c.x<o.x-10||c.x>o.x+o.w+10,'coin on structure')}platformCount=Math.max(platformCount,s.platforms.length)}
-assert.equal(s.won,true);assert.equal(s.time,DURATION);assert(heights.size>10);assert(platformCount>0);assert(s.baseSpeed>490);console.log('PASS clear lanes, varying heights, accelerating 150s, platforms',s.score,s.coins,heights.size);
+s=newRun();let lastSpeed=0,heights=new Set(),platformCount=0;for(let i=0;i<120*(DURATION+1)&&!s.done;i++){const o=s.obstacles.find(o=>!o.hit&&o.bottom===undefined&&o.x+o.w>PLAYER_X&&o.x-PLAYER_X<s.speed*.28);if(o&&s.grounded)jump(s);step(s,1/120,()=>.5);assert(s.baseSpeed>=lastSpeed);lastSpeed=s.baseSpeed;for(const c of s.tokens){heights.add(Math.round(c.y));for(const o of [...s.obstacles,...s.platforms])assert(c.x<o.x-10||c.x>o.x+o.w+10,'coin on structure')}platformCount=Math.max(platformCount,s.platforms.length)}
+assert.equal(s.won,true);assert.equal(s.time,DURATION);assert(heights.size>10);assert(platformCount>0);assert(s.baseSpeed>490);console.log('PASS clear lanes, varying heights, accelerating 200s, platforms',s.score,s.coins,heights.size);
 s=newRun();for(let i=0;i<120*DURATION&&!s.done;i++)step(s,1/120,()=>.5);assert.equal(s.hearts,0);assert.equal(s.won,false);
 const {maze,move,repair,flip,newOrbit,orbitStep,N,GAMES}=await load('src/legacyWorld/runner/arcadeEngine.ts');
 assert.equal(GAMES.length,5);for(let k=0;k<100;k++){const m=maze(),seen=new Set([0]),q=[0];while(q.length){const p=q.shift();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const t=move(m.cells,p,dx,dy);if(!seen.has(t)){seen.add(t);q.push(t)}}}assert(seen.has(N*N-1));assert.equal(new Set(m.keys).size,3);assert(m.keys.every(x=>seen.has(x)));let r=repair();assert(!r.cells.every(Boolean));for(const i of r.moves)r.cells=flip(r.cells,i);assert(r.cells.every(Boolean))}
@@ -26,3 +26,8 @@ console.log('PASS five visible runner pickups, collision protection, magnet, pul
 
 const {arcadeReward}=await load('src/legacyWorld/runner/arcadeRewards.ts');
 assert.equal(arcadeReward(9),0);assert.equal(arcadeReward(10),1);assert.equal(arcadeReward(74165),7416);assert.equal(arcadeReward(20000),2000);assert.equal(arcadeReward(-1),0);console.log('PASS new reward ratio and integer rounding');
+
+// Overhead drone must be harmless on ground and dangerous during a jump.
+s=newRun();s.obstacles=[{x:PLAYER_X,w:65,h:35,kind:3,bottom:112,hit:false}];step(s,1/120,()=>.5);assert.equal(s.hearts,3);
+s=newRun();s.y=75;s.grounded=false;s.obstacles=[{x:PLAYER_X,w:65,h:35,kind:3,bottom:112,hit:false}];step(s,1/120,()=>.5);assert.equal(s.hearts,2);
+assert.equal(DURATION,200);console.log('PASS overhead drone collision and 200-second campaign');

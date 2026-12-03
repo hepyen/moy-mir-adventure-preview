@@ -1,21 +1,22 @@
 import fs from 'node:fs';import ts from 'typescript';import assert from 'node:assert/strict';
 const power=ts.transpileModule(fs.readFileSync('src/legacyWorld/runner/actionPower.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;const powerUrl='data:text/javascript;base64,'+Buffer.from(power).toString('base64');
 const js=ts.transpileModule(fs.readFileSync('src/legacyWorld/runner/actionEngine.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText.replace('./actionPower',powerUrl);
-const {createStage,tick,emptyInput,W,H,applyPower,stages,stepMazeShots,mazeWaypoint,breakoutPower,damageBrick}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+const {createStage,tick,emptyInput,W,H,applyPower,stages,stepMazeShots,mazeWaypoint,breakoutPower,damageBrick,trapActive,trapWarning,stageName}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
 const dt=1/120;let seed=1234567;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
 function go(s,target,max=2000){for(let i=0;i<max&&Math.hypot(s.player.x-target.x,s.player.y-target.y)>6&&!s.lost&&!s.stageDone;i++)tick(s,dt,{...emptyInput(),target},rng)}
 // Every randomly generated maze has a route to every battery and exit.
-for(let level=1;level<=8;level++)for(let n=0;n<100;n++){const s=createStage('maze',level,3,0,rng),blocked=new Set([...s.guardCells,...s.walls.map(b=>Math.round((b.y-10)/60)*7+Math.round((b.x-10)/60))]),seen=new Set([0]),q=[0];while(q.length){const a=q.shift(),x=a%7,y=Math.floor(a/7);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const b=(y+dy)*7+x+dx;if(x+dx>=0&&x+dx<7&&y+dy>=0&&y+dy<9&&!blocked.has(b)&&!seen.has(b)){seen.add(b);q.push(b)}}}assert(seen.has(62));assert(s.items.filter(i=>!i.power).every(i=>seen.has(Math.round((i.y-40)/60)*7+Math.round((i.x-40)/60))))}
-for(let level=1;level<=8;level++){
+for(let level=1;level<=12;level++)for(let n=0;n<100;n++){const s=createStage('maze',level,3,0,rng),blocked=new Set([...s.guardCells,...s.walls.map(b=>Math.round((b.y-10)/60)*7+Math.round((b.x-10)/60))]),seen=new Set([0]),q=[0];while(q.length){const a=q.shift(),x=a%7,y=Math.floor(a/7);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const b=(y+dy)*7+x+dx;if(x+dx>=0&&x+dx<7&&y+dy>=0&&y+dy<9&&!blocked.has(b)&&!seen.has(b)){seen.add(b);q.push(b)}}}assert(seen.has(62));assert(s.items.filter(i=>!i.power).every(i=>seen.has(Math.round((i.y-40)/60)*7+Math.round((i.x-40)/60))))}
+for(let level=1;level<=12;level++){
  const s=createStage('maze',level,3,0,rng);const blocked=new Set([...s.guardCells,...s.walls.map(b=>Math.round((b.y-10)/60)*7+Math.round((b.x-10)/60))]);
- // Navigate real collision engine along open grid cells. Patrol damage separately tested.
+ // Navigate real collision engine along safe grid cells. Patrol and trap damage separately tested.
+ s.hazards=[];s.traps=[];
  let pos=0;for(const item of [...s.items.filter(i=>!i.power),{x:400,y:520}]){const goal=Math.round((item.y-40)/60)*7+Math.round((item.x-40)/60),q=[pos],prev=new Map([[pos,-1]]);while(q.length&&!prev.has(goal)){const a=q.shift(),x=a%7,y=Math.floor(a/7);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const b=(y+dy)*7+x+dx;if(x+dx>=0&&x+dx<7&&y+dy>=0&&y+dy<9&&!blocked.has(b)&&!prev.has(b)){prev.set(b,a);q.push(b)}}}const path=[];for(let a=goal;a!==pos;a=prev.get(a))path.unshift(a);for(const a of path)go(s,{x:40+a%7*60,y:40+Math.floor(a/7)*60});pos=goal}
  assert(s.stageDone,'maze '+level);console.log('PASS maze navigation stage',level,s.time.toFixed(1),s.collected);
 }
-for(let level=1;level<=6;level++){
+for(let level=1;level<=12;level++){
  const s=createStage('repair',level,3,0,rng);
  // test full platform route with collision, no bypass/teleport; hazards separately tested.
- s.hazards=[];
+ s.hazards=[];s.traps=[];
  for(const p of s.walls.slice(1)){const target=p.x+p.w/2;const dir=Math.sign(target-s.player.x);const jumpAt=Math.min(Math.abs(target-s.player.x),80); // move toward platform edge first where necessary
   const support=s.walls.find(b=>Math.abs(s.player.y+20-b.y)<2&&s.player.x>b.x-12&&s.player.x<b.x+b.w+12);assert(support);
   const from=Math.max(support.x+16,Math.min(support.x+support.w-16,target-dir*110));for(let i=0;i<500&&Math.abs(s.player.x-from)>2;i++)tick(s,dt,{...emptyInput(),x:Math.sign(from-s.player.x)},rng);
@@ -25,7 +26,7 @@ for(let level=1;level<=6;level++){
  }
  assert(s.stageDone,'factory '+level+' '+s.collected);console.log('PASS factory route stage',level,s.collected,s.time.toFixed(1));
 }
-for(let level=1;level<=8;level++){
+for(let level=1;level<=12;level++){
  const s=createStage('orbit',level,3,0,rng);
  // Controller prioritizes bonuses and predicts collisions 0.6 seconds ahead.
  let target={...s.player};
@@ -44,14 +45,14 @@ for(let level=1;level<=8;level++){
  }
  assert(s.stageDone,'orbit '+level+' '+s.collected+'/'+s.total+' lives '+s.lives);console.log('PASS orbit stage',level,s.collected,s.lives)
 }
-for(let level=1;level<=6;level++){
+for(let level=1;level<=12;level++){
  const s=createStage('memory',level,3,0,rng);tick(s,dt,{...emptyInput(),action:true},rng);assert(s.launched);
  // Follow projected landing point; vary paddle impact to steer the ball.
  for(let i=0;i<120*360&&!s.stageDone&&!s.lost;i++){let x=s.ball.x;const v=s.ballV;if(v.y>0){const t=(s.height-63-s.ball.y)/v.y;let q=(s.ball.x+v.x*Math.max(0,t)-8)%(2*(s.width-16));if(q<0)q+=2*(s.width-16);x=8+(q>s.width-16?2*(s.width-16)-q:q);const b=s.bricks.filter(b=>b.hp>0).sort((a,b)=>b.y-a.y)[0];if(b){const desired=Math.atan2(b.x+b.w/2-x,s.height-63-b.y);x-=Math.max(-.83,Math.min(.83,desired/1.05))*s.paddle/2}}
  tick(s,dt,{...emptyInput(),target:{x,y:s.height-55},action:!s.launched},rng)}
  assert(s.stageDone,'breakout '+level+' remaining '+s.bricks.filter(b=>b.hp>0).length);console.log('PASS breakout stage',level,s.collected,s.time.toFixed(1))
 }
-let s=createStage('maze',1,3,0,rng);s.hazards=[{...s.player,homeX:s.player.x,homeY:s.player.y,vx:0,vy:0,r:17,phase:0}];for(let i=0;i<1200;i++)tick(s,dt,emptyInput(),rng);assert(s.lost&&s.lives===0);console.log('PASS collision and three lives; 800 reachable mazes');
+let s=createStage('maze',1,3,0,rng);s.hazards=[{...s.player,homeX:s.player.x,homeY:s.player.y,vx:0,vy:0,r:17,phase:0}];for(let i=0;i<1200;i++)tick(s,dt,emptyInput(),rng);assert(s.lost&&s.lives===0);console.log('PASS collision and three lives; 1200 reachable mazes');
 
 let o=createStage('orbit',1);o.hazards=[{...o.player,homeX:o.player.x,homeY:o.player.y,vx:0,vy:0,r:20,phase:0}];applyPower(o,'shield');tick(o,dt,emptyInput());assert.equal(o.lives,3);assert.equal(o.hazards.length,0);
 o.hazards=[{x:100,y:100,homeX:100,homeY:100,vx:0,vy:0,r:20,phase:0}];applyPower(o,'pulse');assert.equal(o.hazards.length,0);assert(o.pulseWave>0);o.lives=2;applyPower(o,'heart');assert.equal(o.lives,3);applyPower(o,'heart');assert.equal(o.lives,3);
@@ -72,15 +73,15 @@ m=createStage('maze',4);m.walls=[];m.player={x:100,y:100};m.hazards=[{x:180,y:10
 for(let i=0;i<30;i++)tick(m,dt,emptyInput(),rng);assert(m.hazards[0].warning>0&&m.shots.length===0);for(let i=0;i<75;i++)tick(m,dt,emptyInput(),rng);assert(m.shots.length>0);
 console.log('PASS guard warning, actual shots, wall bounce, expiry and phase immunity');
 // Tap navigation from arbitrary reachable corridor, across corners.
-for(let level=1;level<=8;level++)for(let n=0;n<12;n++){
- const a=createStage('maze',level,3,0,rng);a.hazards=[];a.limit=300;a.player.x+=9;a.player.y+=7;
+for(let level=1;level<=12;level++)for(let n=0;n<12;n++){
+ const a=createStage('maze',level,3,0,rng);a.hazards=[];a.traps=[];a.limit=300;a.player.x+=9;a.player.y+=7;
  for(const target of [...a.items.filter(i=>!i.power),{x:400,y:520}]){
   for(let i=0;i<120*35&&!a.stageDone&&Math.hypot(a.player.x-target.x,a.player.y-target.y)>5;i++)tick(a,dt,{...emptyInput(),target,route:true},rng);
   assert(a.stageDone||Math.hypot(a.player.x-target.x,a.player.y-target.y)<=5,'tap route '+level+' '+JSON.stringify(a.player)+' '+JSON.stringify(target));
  }
  assert(a.stageDone)
 }
-console.log('PASS 96 tap-navigation routes through all objectives');
+console.log('PASS 144 tap-navigation routes through all objectives');
 let f=createStage('repair',1);f.hazards=[];tick(f,dt,{...emptyInput(),jump:true});for(let i=0;i<20;i++)tick(f,dt,emptyInput());tick(f,dt,{...emptyInput(),jump:true});assert(f.airJump&&f.vy<0);const vy=f.vy;tick(f,dt,{...emptyInput(),jump:true});assert(f.vy>vy);
 console.log('PASS double jump cannot repeat indefinitely');
 
@@ -92,3 +93,12 @@ console.log('PASS phase recharge, factory shield, near miss and brick combo');
 
 let k=createStage('memory',2);breakoutPower(k,'wide');assert(k.paddle===180&&k.wide===12);breakoutPower(k,'big');assert(k.bonus.big===12);const block=k.bricks.find(b=>b.hp===2);damageBrick(k,block,()=>.5,2);assert.equal(block.hp,0);breakoutPower(k,'laser');assert(k.bonus.laser===9);let old=k.bricks.reduce((n,b)=>n+b.hp,0);tick(k,dt,emptyInput(),()=>.5);assert(k.bricks.reduce((n,b)=>n+b.hp,0)<old);breakoutPower(k,'bomb');assert.equal(k.lives,2);assert(k.events.includes('bomb'));assert(!k.launched);
 k=createStage('memory',1);for(let i=0;i<3;i++)damageBrick(k,k.bricks[i],()=>.5);assert(k.items.some(i=>i.power==='wide'));console.log('PASS breakout wider paddle, large ball, dual laser, falling bonuses, bomb');
+
+// New levels and actual traps/core interactions.
+for(const game of ['maze','orbit','repair','memory']){assert.equal(stages(game),12);assert.equal(new Set(Array.from({length:12},(_,i)=>stageName(game,i+1))).size,12)}
+for(const game of ['maze','repair']){
+ const t=createStage(game,8);t.hazards=[];t.traps=[{...t.player,r:23,phase:3,period:4}];assert(trapWarning(t.traps[0],0));assert(trapActive(t.traps[0],0));tick(t,dt,emptyInput(),rng);assert.equal(t.lives,2,game+' electrical damage');
+}
+const layouts=new Set();for(let level=1;level<=12;level++){const a=createStage('memory',level);layouts.add(a.bricks.map(b=>b.x+','+b.y).join('|'));if(level>=7){const core=a.bricks.find(b=>b.core);assert(core&&core.hp===4);damageBrick(a,core,rng,3);assert.equal(core.hp,1);damageBrick(a,core,rng);assert(a.items.some(i=>i.power==='laser'))}}assert.equal(layouts.size,12);
+assert(createStage('repair',12).hazards.some(h=>h.kind===3));assert(createStage('repair',12).traps.length>0);
+console.log('PASS 12 distinct brick layouts, 4-hit cores, electric trap damage and factory presses');

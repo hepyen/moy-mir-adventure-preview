@@ -35,3 +35,5 @@
 .arcade-wallet-day{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#c5e1e6;gap:6px}.arcade-wallet-day b{color:#ffdc84;font-variant-numeric:tabular-nums}
 
 .arcade-reward-value{display:block;color:#ffdd85!important;white-space:normal!important;font-size:9px!important;line-height:1.15!important;margin-top:3px}
+
+.action-mission-brief{color:#d0e6f4;font-size:11px;line-height:1.35;padding:3px 4px 5px;text-align:left}.action-mission-brief+ .action-progress{margin-top:0}
