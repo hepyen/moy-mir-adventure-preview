@@ -6,3 +6,5 @@
 .mw-world-fallback-robots{padding:8px}.mw-world-fallback-robots>div{display:flex;flex-wrap:wrap;gap:8px}.mw-world-fallback-robots figure{margin:0;flex:1 1 70px;max-width:110px;text-align:center;font-size:11px}.mw-world-fallback-robots img{width:100%;border-radius:8px;display:block}.mw-world-fallback-robots small{display:block;margin-bottom:7px}
 
 .mw-world-fallback-robots figure{margin:0 auto;width:150px;max-width:100%;text-align:center}.mw-world-fallback-robots img{width:100%;height:auto}
+
+.mw-world-fallback-stages{display:grid;gap:7px;margin:10px 0;font-size:12px}.mw-world-fallback-stages>div{display:flex;flex-wrap:wrap;gap:5px}.mw-world-fallback-stages span{border:1px solid currentColor;border-radius:8px;padding:4px 7px}.mw-world-fallback-stages small{opacity:.8}
