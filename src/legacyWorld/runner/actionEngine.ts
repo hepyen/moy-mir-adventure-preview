@@ -8,10 +8,10 @@ export type Point={x:number;y:number}
 type Rect=Point&{w:number;h:number;belt?:number;ferry?:{base:number;amp:number;phase:number};lift?:{base:number;amp:number;phase:number}}
 type FactoryEnemy=Point&{homeX:number;homeY:number;hp:number;max:number;kind:'walker'|'drone'|'boss';phase:number;next:number;warning:number;range:number;dead:boolean}
 type FactoryShot=Point&{vx:number;vy:number;life:number;enemy:boolean;damage?:number}
-type OrbitShip=Point&{homeX:number;hp:number;max:number;kind:'scout'|'fighter'|'cruiser'|'boss';age:number;phase:number;next:number;warning:number;dead:boolean}
+type OrbitShip=Point&{homeX:number;hp:number;max:number;kind:'scout'|'fighter'|'cruiser'|'boss';barrier?:number;barrierMax?:number;barrierDown?:number;variant?:number;volleys?:number;age:number;phase:number;next:number;warning:number;dead:boolean}
 export type Upgrade='A'|'B'|'C'|'D'|'E'|'F'
 export const UPGRADES:Record<Upgrade,string>={A:'Скорострельность',B:'Двойные лазеры',C:'Боковые бластеры',D:'Усиленный двигатель',E:'Тяжёлые снаряды',F:'Задняя пушка'}
-type OrbitCombat={upgrades:Upgrade[];nextBoss:number;ships:OrbitShip[];shots:FactoryShot[];fire:number;wave:number;nextWave:number;bossHp:number;bossMax:number;bossSpawned:boolean;destroyed:number;spawnIndex:number}
+type OrbitCombat={upgrades:Upgrade[];nextBoss:number;bonusLane:number;ships:OrbitShip[];shots:FactoryShot[];fire:number;wave:number;nextWave:number;bossHp:number;bossMax:number;bossSpawned:boolean;destroyed:number;spawnIndex:number}
 type Factory={enemies:FactoryEnemy[];shots:FactoryShot[];face:number;fire:number;checkpointX:number;bossMax:number;bossHp:number;dist:number;theme:number;checkpointPassed:boolean}
 type Hazard=Point&{vx:number;vy:number;r:number;phase:number;homeX:number;homeY:number;cooldown?:number;patrol?:number[];kind?:number;fireDelay?:number;warning?:number;aim?:Point;passed?:boolean;homing?:boolean;lock?:number;chase?:number;hp?:number}
 type Item=Point&{taken:boolean;power?:Power;upgrade?:Upgrade;switch?:number}
@@ -62,7 +62,7 @@ export function createStage(game:Game,level=1,lives=3,score=0,rng=Math.random,en
   if(endless&&level>=2){s.switchTotal=Math.min(3,1+Math.floor(level/3),safe.length);for(let n=0;n<s.switchTotal;n++){const k=Math.floor(rng()*safe.length),i=safe.splice(k,1)[0];s.items.push({...p(i),taken:false,switch:n+1})}if(level%3===0){const hp=Math.min(8,2+Math.floor(level/3));s.mazeBoss={x:exit.x,y:exit.y,hp,max:hp,cooldown:0,fire:1,warning:0}}}
   for(const power of (level>=3||endless?['shield','heart']:['shield']) as Power[]){if(safe.length){const i=safe.splice(Math.floor(rng()*safe.length),1)[0];s.items.push({...p(i),taken:false,power})}}
 
- }else if(game==='orbit'){s.player={x:d.w/2,y:d.h-100};s.total=7+Math.min(18,level*2);s.orbitCombat={upgrades:[],nextBoss:45,ships:[],shots:[],fire:.2,wave:0,nextWave:5,bossHp:0,bossMax:0,bossSpawned:false,destroyed:0,spawnIndex:0};if(endless)s.limit=0}
+ }else if(game==='orbit'){s.player={x:d.w/2,y:d.h-100};s.total=7+Math.min(18,level*2);s.orbitCombat={upgrades:[],nextBoss:45,bonusLane:0,ships:[],shots:[],fire:.2,wave:0,nextWave:5,bossHp:0,bossMax:0,bossSpawned:false,destroyed:0,spawnIndex:0};if(endless){s.limit=0;s.nextBonus=12}}
  else if(game==='repair'){
   buildFactory(s)
 
@@ -178,47 +178,77 @@ function orbitSpawn(s:State,rng:()=>number){
  for(let j=0;j<pattern;j++){
   const lane=j===0?dangerLane:free.splice(Math.floor(rng()*free.length),1)[0],x=clamp(lanes[lane]+(rng()-.5)*36,28,s.width-28);
   const h=hazard(x,-35-j*70,formation===1?(j%2?1:-1)*60:(rng()-.5)*(45+Math.min(20,s.level)*4),v*(.8+rng()*.23),16+rng()*10,rng()*6);
-  h.kind=Math.floor(rng()*3);h.hp=1;
-  if(s.level>=2&&j===0&&slot%(s.level>=8?3:5)===2){h.homing=true;h.kind=3;h.lock=1.35;h.chase=2.4;h.hp=2;h.vy=v*.76}
+  h.kind=Math.floor(rng()*3);h.hp=s.endless?(s.level>=5?3:2):1;
+  if(s.level>=2&&j===0&&slot%(s.level>=8?3:5)===2){h.homing=true;h.kind=3;h.lock=1.35;h.chase=2.4;h.hp=s.endless?3+Math.min(3,Math.floor(s.level/4)):2;h.vy=v*.76}
   s.hazards.push(h)
  }
  // The crystal lane cycles across both edges and the centre; threat lanes also include the centre.
  const gx=clamp(lanes[gemLane]+(rng()-.5)*34,24,s.width-24);s.items.push({x:gx,y:-35,taken:false});
  if(s.level>=3&&slot%4===0)s.items.push({x:clamp(lanes[(gemLane+2)%5]+(rng()-.5)*28,24,s.width-24),y:-95,taken:false});
- s.next=Math.max(.85,1.30-s.level*.026-s.time*.002)
+ s.next=s.endless?Math.max(.63,1.16-s.level*.026-s.time*.001):Math.max(.85,1.30-s.level*.026-s.time*.002)
 }
 function orbitShip(s:State,x:number,kind:OrbitShip['kind'],phase=0){
- const o=s.orbitCombat!,hp=kind==='boss'?Math.min(65,12+Math.floor(s.level/4)*4):kind==='cruiser'?4:kind==='fighter'?2:1;
- o.ships.push({x,y:-45,homeX:x,hp,max:hp,kind,age:0,phase,next:1.9+phase*.15,warning:0,dead:false});if(kind==='boss')o.bossHp=o.bossMax=hp
+ const o=s.orbitCombat!,rank=Math.min(12,s.level),hp=s.endless?(kind==='boss'?Math.min(100,30+rank*5):kind==='cruiser'?10+rank:kind==='fighter'?5+Math.floor(rank/2):3+Math.floor(rank/4)):(kind==='boss'?Math.min(65,12+Math.floor(s.level/4)*4):kind==='cruiser'?4:kind==='fighter'?2:1);
+ const barrier=s.endless?(kind==='boss'?12+rank:kind==='cruiser'?6+Math.floor(rank/2):kind==='fighter'&&rank>=2?3+Math.floor(rank/3):0):0;
+ o.ships.push({x,y:-45,homeX:x,hp,max:hp,kind,age:0,phase,next:s.endless?1.1+(phase%3)*.22:1.9+phase*.15,warning:0,dead:false,barrier,barrierMax:barrier,barrierDown:0,variant:Math.floor(phase)%3,volleys:0});if(kind==='boss')o.bossHp=o.bossMax=hp
+}
+// A barrier absorbs incoming fire first. Its recharge delay leaves a visible attack window.
+export function orbitDamage(s:State,e:OrbitShip,damage:number){
+ if((e.barrier??0)>0){e.barrier=Math.max(0,e.barrier!-damage);burst(s,e.x,e.y,'#77caff');if(e.barrier===0){e.barrierDown=e.kind==='boss'?6:4;s.bonusNotice='Барьер пробит!';s.noticeTime=1.1;s.events.push('shield')}return false}
+ e.hp=Math.max(0,e.hp-damage);burst(s,e.x,e.y,'#78ddff');if(e.kind==='boss')s.orbitCombat!.bossHp=e.hp;return e.hp===0
+}
+function orbitBonus(s:State,rng:()=>number){
+ const o=s.orbitCombat!;s.bonusIndex++;
+ const lanes=[48,144,240,336,432];const slot=(o.bonusLane+1+Math.floor(rng()*4))%5;o.bonusLane=slot;
+ const x=clamp(lanes[slot]+(rng()-.5)*36,28,s.width-28);
+ // At most one collectible upgrade/bonus is in flight; no free heart loop after full equipment.
+ const available=(Object.keys(UPGRADES) as Upgrade[]).filter(k=>!o.upgrades.includes(k));
+ if(s.bonusIndex%2===1&&available.length)s.items.push({x,y:-28,taken:false,upgrade:available[Math.floor(rng()*available.length)]});
+ else {const powers:Power[]=['shield','magnet','slow','pulse','laser'];const power=s.bonusIndex%6===0?'heart':powers[Math.floor(rng()*powers.length)];s.items.push({x,y:-28,taken:false,power})}
+ s.nextBonus=11+rng()*5;
 }
 function stepOrbitCombat(s:State,dt:number){
  const o=s.orbitCombat!,p=s.player,slow=s.bonus.slow>0?.48:1,u=o.upgrades;
- o.fire-=dt;if(o.fire<=0){o.fire=u.includes('A')?.13:.23;const damage=u.includes('E')?2:1,shot=(x:number,y:number,vx:number,vy:number)=>o.shots.push({x,y,vx,vy,life:1.6,enemy:false,damage});
+ o.fire-=dt;if(o.fire<=0){o.fire=s.endless?(u.includes('A')?.19:.30):(u.includes('A')?.13:.23);const damage=u.includes('E')?2:1,shot=(x:number,y:number,vx:number,vy:number)=>o.shots.push({x,y,vx,vy,life:1.6,enemy:false,damage});
   if(u.includes('B')){shot(p.x-10,p.y-17,0,-490);shot(p.x+10,p.y-17,0,-490)}else shot(p.x,p.y-20,0,-490);
   if(u.includes('C')||s.bonus.laser>0)for(const d of [-1,1])shot(p.x+d*12,p.y-16,d*180,-430);
   if(u.includes('F'))shot(p.x,p.y+18,0,380);
   if(s.bonus.laser>0||Math.floor(s.time*4)%4===0)s.events.push('laser')}
 
- if(s.time>=o.nextWave&&(s.endless?o.bossHp===0:s.time<s.limit-(s.level%4===0?12:5))){o.wave++;o.nextWave=s.time+Math.max(7,11-s.level*.25);
-  const kind=s.level>=5&&o.wave%3===0?'cruiser':s.level>=3?'fighter':'scout',n=s.level>=6?3:2;
-  for(let j=0;j<n;j++)orbitShip(s,80+j*(320/(n-1)),kind,o.wave+j);
+ if(s.time>=o.nextWave&&(s.endless?o.bossHp===0:s.time<s.limit-(s.level%4===0?12:5))){o.wave++;o.nextWave=s.time+(s.endless?Math.max(4.5,8.5-s.level*.28):Math.max(7,11-s.level*.25));
+  const kind=s.endless?(o.wave%3===0?'cruiser':o.wave>=2?'fighter':'scout'):s.level>=5&&o.wave%3===0?'cruiser':s.level>=3?'fighter':'scout',n=s.endless?(s.level>=4?3:2):s.level>=6?3:2;
+  for(let j=0;j<n;j++)orbitShip(s,80+j*(320/(n-1)),s.endless&&j===0&&kind==='cruiser'?'fighter':kind,o.wave+j);
   s.bonusNotice='Вражеская эскадрилья';s.noticeTime=1.8
  }
- if(s.endless?s.time>=o.nextBoss&&o.bossHp===0:s.level%4===0&&s.time>=s.limit-9&&!o.bossSpawned){o.bossSpawned=true;o.nextBoss=s.time+45;s.hazards=[];o.ships=[];o.shots=o.shots.filter(q=>!q.enemy);s.bonus.shield=Math.max(s.bonus.shield,3);orbitShip(s,s.width/2,'boss');s.bonusNotice='Флагман противника!';s.noticeTime=3;s.events.push('warn')}
+ if(s.endless?s.time>=o.nextBoss&&o.bossHp===0:s.level%4===0&&s.time>=s.limit-9&&!o.bossSpawned){o.bossSpawned=true;o.nextBoss=s.time+45;s.hazards=[];o.ships=[];o.shots=o.shots.filter(q=>!q.enemy);if(!s.endless)s.bonus.shield=Math.max(s.bonus.shield,3);orbitShip(s,s.width/2,'boss',s.endless?Math.floor(s.time/45):0);s.bonusNotice='Флагман противника!';s.noticeTime=3;s.events.push('warn')}
  for(const e of o.ships){if(e.dead)continue;e.age+=dt*slow;
   const boss=e.kind==='boss',radius=boss?43:e.kind==='cruiser'?23:17;
-  e.y=boss?Math.min(105,-45+e.age*75):-45+e.age*(e.kind==='scout'?95:61);
-  e.x=clamp(e.homeX+Math.sin(e.age*(boss?.85:1.8)+e.phase)*(boss?125:e.kind==='fighter'?85:45),radius+5,s.width-radius-5);
+  if((e.barrierMax??0)>0&&e.barrier===0){e.barrierDown=Math.max(0,(e.barrierDown??0)-dt*slow);if(e.barrierDown===0)e.barrier=e.barrierMax}
+  e.y=boss?Math.min(105,-45+e.age*75):-45+e.age*(s.endless?(e.kind==='scout'?86:e.kind==='fighter'?63:39):(e.kind==='scout'?95:61));
+  const swing=s.endless?(boss?140:e.kind==='fighter'?100:e.kind==='cruiser'?65:45):(boss?125:e.kind==='fighter'?85:45);e.x=clamp(e.homeX+Math.sin(e.age*(boss?.85:s.endless&&e.kind==='fighter'?2.4:1.8)+e.phase)*swing,radius+5,s.width-radius-5);
   if(!boss&&e.y>s.height+50){e.dead=true;continue}
-  if(near(p,e,radius+17)){hit(s);if(!boss)e.dead=true}
+  if(near(p,e,radius+17)){hit(s);if(!boss&&!s.endless)e.dead=true}
   if(e.y<35||e.y>p.y-35)continue;
-  if(e.warning>0){e.warning=Math.max(0,e.warning-dt*slow);if(e.warning===0){const dx=p.x-e.x,dy=p.y-e.y,d=Math.max(1,Math.hypot(dx,dy)),ang=Math.atan2(dy,dx),v=boss?150:135;for(const a of boss?[-.23,0,.23]:[0])o.shots.push({x:e.x,y:e.y+radius*.6,vx:Math.cos(ang+a)*v,vy:Math.sin(ang+a)*v,life:4,enemy:true});e.next=boss?2.5:3.1;s.events.push('shot')}}
-  else {e.next-=dt*slow;if(e.next<=0){e.warning=.65;s.events.push('warn')}}
+  if(e.warning>0){e.warning=Math.max(0,e.warning-dt*slow);if(e.warning===0){
+   const dx=p.x-e.x,dy=p.y-e.y,ang=Math.atan2(dy,dx),rank=Math.min(s.level,12),v=s.endless?(boss?172+rank*3:155+rank*2):(boss?150:135);
+   e.volleys=(e.volleys??0)+1;
+   let offsets=boss?[-.23,0,.23]:[0],aim=ang;
+   if(s.endless){if(boss){const phaseTwo=e.hp<e.max*.5;const pattern=(e.volleys+ (e.variant??0))%3;
+    if(pattern===0){aim=Math.PI/2;offsets=phaseTwo?[-.78,-.46,-.15,.15,.46,.78]:[-.65,-.25,.25,.65]}
+    else if(pattern===1)offsets=phaseTwo?[-.46,-.23,0,.23,.46]:[-.3,0,.3];
+    else {aim=Math.PI/2;offsets=[-.95,-.55,.55,.95]}}
+    else if(e.kind==='cruiser')offsets=[-.27,0,.27];
+    else if(e.kind==='fighter')offsets=e.volleys%2===0?[-.15,.15]:[0];
+   }
+   for(const a of offsets)if(!s.endless||o.shots.filter(q=>q.enemy&&q.life>0).length<48)o.shots.push({x:e.x,y:e.y+radius*.6,vx:Math.cos(aim+a)*v,vy:Math.sin(aim+a)*v,life:4,enemy:true});
+   e.next=s.endless?(boss?(e.hp<e.max*.5?1.45:1.9):e.kind==='cruiser'?2.1:Math.max(1.7,2.7-rank*.075)):(boss?2.5:3.1);s.events.push('shot')}}
+  else {e.next-=dt*slow;if(e.next<=0){e.warning=s.endless?.72:.65;s.events.push('warn')}}
+
  }
  for(const q of o.shots){q.life-=dt;q.x+=q.vx*dt*(q.enemy?slow:1);q.y+=q.vy*dt*(q.enemy?slow:1);if(q.life<=0)continue;
   if(q.enemy){if(near(p,q,21)){hit(s);q.life=0}}
   else {const e=o.ships.find(e=>!e.dead&&near(q,e,e.kind==='boss'?44:e.kind==='cruiser'?25:19));
-   if(e){e.hp=Math.max(0,e.hp-(q.damage??1));q.life=0;burst(s,e.x,e.y,'#78ddff');if(e.kind==='boss')o.bossHp=e.hp;if(e.hp<=0){e.dead=true;o.destroyed++;if(e.kind==='boss'){o.shots.forEach(q=>{if(q.enemy)q.life=0});if(s.endless){o.bossSpawned=false;o.nextBoss=s.time+45;s.items.push({x:e.x,y:e.y,taken:false,power:'heart'})}}s.score+=e.kind==='boss'?180:35;s.events.push('collect');s.bonusNotice=e.kind==='boss'?'Флагман уничтожен!':'Корабль отключён';s.noticeTime=1.5}continue}
+   if(e){q.life=0;if(orbitDamage(s,e,q.damage??1)){e.dead=true;o.destroyed++;if(e.kind==='boss'){o.shots.forEach(q=>{if(q.enemy)q.life=0});if(s.endless){o.bossSpawned=false;o.nextBoss=s.time+45;if(s.lives<=3)s.items.push({x:e.x,y:e.y,taken:false,power:'heart'})}}s.score+=e.kind==='boss'?180:35;s.events.push('collect');s.bonusNotice=e.kind==='boss'?'Флагман уничтожен!':'Корабль отключён';s.noticeTime=1.5}continue}
    const h=s.hazards.find(h=>h.y>0&&near(q,h,h.r+4));if(h){q.life=0;h.hp=(h.hp??1)-(q.damage??1);if(h.hp<=0){burst(s,h.x,h.y,'#e1ac84');h.y=s.height+100;s.score+=8}}
   }
  }
@@ -299,7 +329,7 @@ export function tick(s:State,dt:number,input:Input,rng=Math.random){
   if(target){const d=Math.hypot(target.x-p.x,target.y-p.y),k=Math.min(1,290*motor*dt/Math.max(1,d));p.x+= (target.x-p.x)*k;p.y+=(target.y-p.y)*k}else{p.x+=input.x/mag*260*motor*dt;p.y+=input.y/mag*260*motor*dt}
   p.x=clamp(p.x,24,s.width-24);p.y=clamp(p.y,35,s.height-35)
   s.next-=dt;if(s.next<=0&&(s.endless||s.time<s.limit+3)){if(s.endless?s.orbitCombat?.bossHp===0:!s.orbitCombat?.bossSpawned||s.collected<s.total)orbitSpawn(s,rng);else s.next=.5}
-  s.nextBonus-=dt;if(s.nextBonus<=0){if(!s.bonusBag.length){s.bonusBag=[...powerOrder];for(let j=s.bonusBag.length-1;j>0;j--){const k=Math.floor(rng()*(j+1));[s.bonusBag[j],s.bonusBag[k]]=[s.bonusBag[k],s.bonusBag[j]]}}const power=s.level>=3&&s.bonusIndex%6===5?'laser':s.bonusBag.shift()!;s.bonusIndex++;const x=clamp(s.player.x+(rng()-.5)*140,48,s.width-48);if(s.endless&&s.bonusIndex%2===1){const available=(Object.keys(UPGRADES) as Upgrade[]).filter(k=>!s.orbitCombat!.upgrades.includes(k));if(available.length)s.items.push({x,y:-28,taken:false,upgrade:available[Math.floor(rng()*available.length)]});else s.items.push({x,y:-28,taken:false,power:'heart'})}else s.items.push({x,y:-28,taken:false,power});s.nextBonus=4.2+rng()*1.2}
+  s.nextBonus-=dt;if(s.endless){if(s.nextBonus<=0){if(s.items.some(i=>!i.taken&&(i.power||i.upgrade)))s.nextBonus=1;else orbitBonus(s,rng)}}else if(s.nextBonus<=0){if(!s.bonusBag.length){s.bonusBag=[...powerOrder];for(let j=s.bonusBag.length-1;j>0;j--){const k=Math.floor(rng()*(j+1));[s.bonusBag[j],s.bonusBag[k]]=[s.bonusBag[k],s.bonusBag[j]]}}const power=s.level>=3&&s.bonusIndex%6===5?'laser':s.bonusBag.shift()!;s.bonusIndex++;const x=clamp(s.player.x+(rng()-.5)*140,48,s.width-48);if(s.endless&&s.bonusIndex%2===1){const available=(Object.keys(UPGRADES) as Upgrade[]).filter(k=>!s.orbitCombat!.upgrades.includes(k));if(available.length)s.items.push({x,y:-28,taken:false,upgrade:available[Math.floor(rng()*available.length)]});else s.items.push({x,y:-28,taken:false,power:'heart'})}else s.items.push({x,y:-28,taken:false,power});s.nextBonus=4.2+rng()*1.2}
   const slow=s.bonus.slow>0?.48:1
   for(const h of s.hazards){if(h.homing){h.lock=Math.max(0,(h.lock??0)-dt*slow);if(h.lock===0&&(h.chase??0)>0){h.chase=Math.max(0,h.chase!-dt*slow);const dx=p.x-h.x,dy=p.y-h.y,d=Math.max(1,Math.hypot(dx,dy)),speed=145+Math.min(s.level,10)*3,k=Math.min(1,dt*1.7*slow);h.vx+=(dx/d*speed-h.vx)*k;h.vy+=(dy/d*speed-h.vy)*k}else if(h.lock===0){h.vy+=(180-h.vy)*Math.min(1,dt*1.8*slow)}}h.x+=h.vx*dt*slow;h.y+=h.vy*dt*slow;if(h.x<h.r||h.x>s.width-h.r){h.x=clamp(h.x,h.r,s.width-h.r);h.vx=-h.vx}}
   // Resolve pickups before collisions so a shield or pulse saves the player on the same frame.
@@ -342,7 +372,7 @@ export function cameraX(s:State){return s.game==='repair'?clamp(s.player.x-W*.36
 export function applyPower(s:State,power:Power){
  const p=POWERS[power];s.events.push(power);s.bonusNotice=p.label+'!';s.noticeTime=2.6;s.score+=35;burst(s,s.player.x,s.player.y,p.color)
  if(power==='pulse'&&s.factory){s.factory.shots=s.factory.shots.filter(q=>!q.enemy);for(const e of s.factory.enemies)if(!e.dead&&e.kind!=='boss'&&near(e,s.player,240))damageFactory(s,e);s.pulseWave=.65}
- else if(power==='pulse'){for(const h of s.hazards)burst(s,h.x,h.y,'#ffc46c');s.score+=s.hazards.length*25;s.hazards=[];if(s.orbitCombat){s.orbitCombat.shots=s.orbitCombat.shots.filter(q=>!q.enemy);for(const e of s.orbitCombat.ships)if(!e.dead&&e.kind!=='boss'){e.dead=true;s.orbitCombat.destroyed++;s.score+=15}}s.pulseWave=.65}
+ else if(power==='pulse'){for(const h of s.hazards)burst(s,h.x,h.y,'#ffc46c');s.score+=s.hazards.length*25;s.hazards=[];if(s.orbitCombat){s.orbitCombat.shots=s.orbitCombat.shots.filter(q=>!q.enemy);for(const e of s.orbitCombat.ships)if(!e.dead){if(s.endless){if(orbitDamage(s,e,e.kind==='boss'?3:4)){e.dead=true;s.orbitCombat.destroyed++;s.score+=15;if(e.kind==='boss'){s.orbitCombat.bossSpawned=false;s.orbitCombat.nextBoss=s.time+45}}}else if(e.kind!=='boss'){e.dead=true;s.orbitCombat.destroyed++;s.score+=15}}}s.pulseWave=.65}
  else if(power==='heart'){s.lives++}
  else s.bonus[power]=p.duration
 }

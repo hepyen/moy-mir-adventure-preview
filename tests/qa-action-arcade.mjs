@@ -185,3 +185,37 @@ for(let level=1;level<=12;level++){
  assert.equal(s.level,level+1,'new factory route '+level+' x '+s.player.x+' lives '+s.lives);assert(s.lives>0)
 }
 console.log('PASS actual endless factory route jumps through all 12 new room recipes');
+
+// Live endless orbit difficulty: verify actual spawn cadence without collecting,
+// barrier collision, recharge and different boss attack patterns.
+{
+ const a=createStage('orbit',1,3,0,rng,true);a.bonus.shield=1000;
+ let first=0,last=0,drops=0,types=new Set(),maxInFlight=0,old=0;
+ for(let i=0;i<120*180;i++){
+  a.orbitCombat.nextBoss=1000;a.orbitCombat.nextWave=1000;a.bonus.shield=1000;
+  tick(a,dt,emptyInput(),rng);
+  const items=a.items.filter(i=>i.power||i.upgrade);maxInFlight=Math.max(maxInFlight,items.length);
+  if(a.bonusIndex!==old){old=a.bonusIndex;drops++;if(!first)first=a.time;else assert(a.time-last>=10.99);last=a.time;types.add(items.at(-1)?.upgrade?'module':'bonus')}
+  // Intentionally don't collect, so the cadence is checked independent of player skill.
+ }
+ assert(first>=11.99&&first<=12.02&&drops>=10&&drops<=16&&maxInFlight<=1&&types.size===2,JSON.stringify({first,drops,maxInFlight,types:[...types],time:a.time}));
+ console.log('PASS rare pickups:',drops,'in 180 seconds; first',first.toFixed(2),'single in flight');
+ const b=createStage('orbit',2,3,0,rng,true);b.time=25;b.next=1000;b.nextBonus=1000;b.orbitCombat.nextWave=1000;b.orbitCombat.nextBoss=0;
+ tick(b,dt,emptyInput(),rng);const boss=b.orbitCombat.ships.find(e=>e.kind==='boss');assert(boss&&boss.hp>=40&&boss.barrier>=14);const hp=boss.hp,barrier=boss.barrier;
+ // Real player projectile collision. Force it to the boss after it enters the field.
+ b.player={x:240,y:550};b.orbitCombat.fire=1000;b.bonus.shield=1000;
+ for(let i=0;i<120*3;i++)tick(b,dt,emptyInput(),rng);
+ const fire=(damage=1)=>{b.orbitCombat.shots.push({x:boss.x,y:boss.y,vx:0,vy:0,life:1,enemy:false,damage});tick(b,dt,emptyInput(),rng)};
+ fire();assert.equal(boss.hp,hp);assert.equal(boss.barrier,barrier-1);
+ applyPower(b,'pulse');assert.equal(boss.hp,hp);assert(boss.barrier<barrier-1&&!boss.dead);
+ while(boss.barrier>0)fire(2);
+ assert.equal(boss.hp,hp);fire(2);assert.equal(boss.hp,hp-2);
+ const before=boss.barrierDown;for(let i=0;i<Math.ceil((before+.03)*120);i++)tick(b,dt,emptyInput(),rng);assert.equal(boss.barrier,boss.barrierMax);
+ const volleySizes=new Set();let prev=boss.volleys;for(let i=0;i<120*10;i++){tick(b,dt,emptyInput(),rng);if(boss.volleys!==prev){prev=boss.volleys;volleySizes.add(b.orbitCombat.shots.filter(q=>q.enemy&&q.life===4-dt).length)}}
+ assert(boss.volleys>=3&&volleySizes.size>=2,'varied attacks '+[...volleySizes]);console.log('PASS actual barrier absorption, pulse resistance, recharge and varied boss volleys');
+ // Full equipment does not produce a heart every other drop.
+ const c=createStage('orbit',1,7,0,rng,true);c.orbitCombat.upgrades=['A','B','C','D','E','F'];c.bonus.shield=1000;c.orbitCombat.nextWave=1000;c.orbitCombat.nextBoss=1000;
+ let count=0,hearts=0,prior=0;
+ for(let i=0;i<120*180;i++){c.bonus.shield=1000;tick(c,dt,emptyInput(),rng);if(c.bonusIndex!==prior){prior=c.bonusIndex;count++;if(c.items.some(i=>i.power==='heart'))hearts++}}
+ assert(hearts<=Math.floor(count/6));console.log('PASS fully upgraded ship: rare hearts',hearts,'of',count);
+}
