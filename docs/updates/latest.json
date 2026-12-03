@@ -1,13 +1,13 @@
 {
-  "version": "5.7.9",
-  "title": "Мой мир 5.7.9 · Баланс наград аркады",
+  "version": "5.8.0",
+  "title": "Мой мир 5.8.0 · Развитие мира",
   "notes": [
-    "Новые очки копилки начисляются в 10 раз медленнее во всех пяти аркадах.",
-    "Игровой счёт и рекорды сохранены; на экране отдельно показана награда копилки.",
-    "Старые накопления не списываются. Курс 2 000 очков за монету и максимум 100 монет в сутки сохранены."
+    "Подтверждённые аркадные монеты учитываются при строительстве мира.",
+    "Ранее полученные очки развития восстановлены, баланс сохранён.",
+    "В 2D-режиме показаны открытые этапы домика на дереве."
   ],
-  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.7.9/MOY_MIR_5.7.9_OTA.zip",
-  "sha256": "bd6a9a0745b001ec031bd30d5f4449c7ced778f6b7ece7caefbf782bd071980f",
+  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.8.0/MOY_MIR_5.8.0_OTA.zip",
+  "sha256": "06132612c190cf9d368e5c407b2b2a1fcea26c12f2a61f4c58dd7ce97ab5fdaa",
   "nativeBaseVersion": "3.3.0",
   "required": true,
   "apkUrl": "https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.4.7.html"
