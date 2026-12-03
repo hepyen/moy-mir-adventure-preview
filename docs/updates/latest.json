@@ -1,13 +1,13 @@
 {
-  "version": "5.8.0",
-  "title": "Мой мир 5.8.0 · Развитие мира",
+  "version": "5.8.1",
+  "title": "Мой мир 5.8.1 · Аркадные приключения",
   "notes": [
-    "Подтверждённые аркадные монеты учитываются при строительстве мира.",
-    "Ранее полученные очки развития восстановлены, баланс сохранён.",
-    "В 2D-режиме показаны открытые этапы домика на дереве."
+    "58 этапов: 10 секторов Энергорывка и по 12 миссий в остальных четырёх играх.",
+    "Новые воздушные препятствия, электрические ловушки, прессы, космические потоки и бронированные ядра.",
+    "Сохранены курс обмена, дневной предел, рекорды и развитие мира."
   ],
-  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.8.0/MOY_MIR_5.8.0_OTA.zip",
-  "sha256": "06132612c190cf9d368e5c407b2b2a1fcea26c12f2a61f4c58dd7ce97ab5fdaa",
+  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.8.1/MOY_MIR_5.8.1_OTA.zip",
+  "sha256": "2ec69e5f78e6355b0afc2e5a7f51c3d772074038baa9f4e75674faf26c00c833",
   "nativeBaseVersion": "3.3.0",
   "required": true,
   "apkUrl": "https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.4.7.html"
