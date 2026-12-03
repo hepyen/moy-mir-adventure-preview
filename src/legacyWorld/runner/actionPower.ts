@@ -8,6 +8,6 @@ export const POWERS:Record<Power,{label:string;symbol:string;color:string;durati
  big:{label:'Большой шар',symbol:'●',color:'#c3ddff',duration:12,desc:'Большой шар наносит двойной урон'},
  laser:{label:'Лазеры',symbol:'↑↑',color:'#ffe278',duration:9,desc:'Боковые излучатели автоматически разбивают блоки'},
  bomb:{label:'БОМБА',symbol:'!',color:'#ff6b74',duration:0,desc:'Опасная ловушка: потеря жизни'},
- heart:{label:'Ремонт',symbol:'+',color:'#ff8d9d',duration:0,desc:'Восстанавливает одну жизнь (максимум три)'}
+ heart:{label:'Жизнь',symbol:'+',color:'#ff8d9d',duration:0,desc:'Добавляет одну жизнь к текущему запасу'}
 }
 export const powerOrder:Power[]=['shield','magnet','pulse','slow','heart']

@@ -31,3 +31,10 @@ assert.equal(arcadeReward(9),0);assert.equal(arcadeReward(10),1);assert.equal(ar
 s=newRun();s.obstacles=[{x:PLAYER_X,w:65,h:35,kind:3,bottom:112,hit:false}];step(s,1/120,()=>.5);assert.equal(s.hearts,3);
 s=newRun();s.y=75;s.grounded=false;s.obstacles=[{x:PLAYER_X,w:65,h:35,kind:3,bottom:112,hit:false}];step(s,1/120,()=>.5);assert.equal(s.hearts,2);
 assert.equal(DURATION,200);console.log('PASS overhead drone collision and 200-second campaign');
+
+s=newRun(true);s.tokens=[{x:PLAYER_X+1,y:GROUND-30,taken:false,power:'heart'}];step(s,1/120,()=>.5);assert.equal(s.hearts,4);
+s.tokens.push({x:PLAYER_X+1,y:GROUND-30,taken:false,power:'heart'});step(s,1/120,()=>.5);assert.equal(s.hearts,5);
+s.time=199.98;s.shield=500;for(let i=0;i<120*100&&!s.done;i++){if(s.grounded&&s.obstacles.some(o=>o.bottom===undefined&&!o.hit&&o.x-PLAYER_X<s.speed*.3&&o.x+o.w>PLAYER_X))jump(s);step(s,1/120,()=>.5);if(!s.shield)s.shield=500}
+assert(!s.done&&s.time>299&&s.baseSpeed>500&&s.score>1000);
+console.log('PASS endless runner beyond 200 seconds, rising speed, heart stock 3→4→5');
+const {arcadeClaims}=await load('src/legacyWorld/runner/arcadeRewards.ts');const id='02ea6d6a-4f13-4c63-ab8f-ffffffffffff',claims=arcadeClaims(id,305123);assert.deepEqual(claims.map(x=>x.score),[150000,150000,5123]);assert.equal(new Set(claims.map(x=>x.id)).size,3);assert(claims.every(x=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(x.id)));assert.deepEqual(arcadeClaims(id,305123),claims);console.log('PASS marathon score ledger chunking and idempotent IDs');

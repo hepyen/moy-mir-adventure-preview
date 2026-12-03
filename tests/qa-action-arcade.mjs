@@ -1,7 +1,7 @@
 import fs from 'node:fs';import ts from 'typescript';import assert from 'node:assert/strict';
 const power=ts.transpileModule(fs.readFileSync('src/legacyWorld/runner/actionPower.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;const powerUrl='data:text/javascript;base64,'+Buffer.from(power).toString('base64');
 const js=ts.transpileModule(fs.readFileSync('src/legacyWorld/runner/actionEngine.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText.replace('./actionPower',powerUrl);
-const {createStage,tick,emptyInput,W,H,applyPower,stages,stepMazeShots,mazeWaypoint,breakoutPower,damageBrick,trapActive,trapWarning,stageName}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+const {createStage,advanceArcade,tick,emptyInput,W,H,applyPower,stages,stepMazeShots,mazeWaypoint,breakoutPower,damageBrick,trapActive,trapWarning,stageName}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
 const dt=1/120;let seed=1234567;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
 function go(s,target,max=2000){for(let i=0;i<max&&Math.hypot(s.player.x-target.x,s.player.y-target.y)>6&&!s.lost&&!s.stageDone;i++)tick(s,dt,{...emptyInput(),target},rng)}
 // Every randomly generated maze has a route to every battery and exit.
@@ -59,7 +59,7 @@ for(let level=1;level<=12;level++){
 let s=createStage('maze',1,3,0,rng);s.hazards=[{...s.player,homeX:s.player.x,homeY:s.player.y,vx:0,vy:0,r:17,phase:0}];for(let i=0;i<1200;i++)tick(s,dt,emptyInput(),rng);assert(s.lost&&s.lives===0);console.log('PASS collision and three lives; 1200 reachable mazes');
 
 let o=createStage('orbit',1);o.hazards=[{...o.player,homeX:o.player.x,homeY:o.player.y,vx:0,vy:0,r:20,phase:0}];applyPower(o,'shield');tick(o,dt,emptyInput());assert.equal(o.lives,3);assert.equal(o.hazards.length,0);
-o.hazards=[{x:100,y:100,homeX:100,homeY:100,vx:0,vy:0,r:20,phase:0}];applyPower(o,'pulse');assert.equal(o.hazards.length,0);assert(o.pulseWave>0);o.lives=2;applyPower(o,'heart');assert.equal(o.lives,3);applyPower(o,'heart');assert.equal(o.lives,3);
+o.hazards=[{x:100,y:100,homeX:100,homeY:100,vx:0,vy:0,r:20,phase:0}];applyPower(o,'pulse');assert.equal(o.hazards.length,0);assert(o.pulseWave>0);o.lives=2;applyPower(o,'heart');assert.equal(o.lives,3);applyPower(o,'heart');assert.equal(o.lives,4);
 o.items=[{x:o.player.x+100,y:o.player.y,taken:false}];applyPower(o,'magnet');let start=o.items[0].x;for(let i=0;i<30;i++)tick(o,dt,emptyInput());assert(o.items.length===0||o.items[0].x<start-40);
 o=createStage('orbit',1);o.next=100;o.nextBonus=100;o.hazards=[{x:50,y:50,homeX:50,homeY:50,vx:0,vy:100,r:15,phase:0}];applyPower(o,'slow');for(let i=0;i<120;i++)tick(o,dt,emptyInput());assert(Math.abs(o.hazards[0].y-98)<.1);assert(o.bonus.slow<6.01&&o.bonus.slow>5.99);
 o=createStage('orbit',1);o.items=[{...o.player,taken:false,power:'shield'}];o.hazards=[{...o.player,homeX:o.player.x,homeY:o.player.y,vx:0,vy:0,r:20,phase:0}];tick(o,dt,emptyInput());assert(o.bonus.shield>0&&o.lives===3);
@@ -134,3 +134,54 @@ oa=createStage('orbit',6);oa.next=100;oa.nextBonus=100;oa.orbitCombat.nextWave=1
 const h={x:50,y:200,homeX:50,homeY:200,vx:0,vy:120,r:20,phase:0,homing:true,lock:0,chase:2.4,hp:2};oa.hazards=[h];for(let i=0;i<60;i++)tick(oa,dt,emptyInput(),rng);assert(h.vx>50&&h.vy!==120);
 oa.orbitCombat.shots=[{...oa.player,vx:0,vy:0,life:1,enemy:true}];tick(oa,dt,emptyInput(),rng);assert.equal(oa.lives,2);
 console.log('PASS all five crystal/meteor lanes, two-axis homing, enemy waves and projectile damage');
+
+{
+// Expanded labyrinths: all batteries and terminals must remain reachable, even with guarded routes removed.
+for(const level of [2,3,4,8,12,24])for(let n=0;n<40;n++){
+ const a=createStage('maze',level,3,0,rng,true),g=a.mazeGrid;
+ const cell=(x,y)=>Math.floor((y-10)/g.ch)*g.cols+Math.floor((x-10)/g.cw),blocked=new Set([...a.guardCells,...a.walls.map(b=>cell(b.x+b.w/2,b.y+b.h/2))]),seen=new Set([0]),q=[0];
+ while(q.length){const i=q.shift(),x=i%g.cols,y=Math.floor(i/g.cols);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy,j=Y*g.cols+X;if(X>=0&&X<g.cols&&Y>=0&&Y<g.rows&&!blocked.has(j)&&!seen.has(j)){seen.add(j);q.push(j)}}}
+ assert(seen.has(g.cols*g.rows-1));assert(a.items.every(i=>seen.has(cell(i.x,i.y))));if(level>=4)assert(g.cols>=9);if(level>=8)assert(g.cols===11)
+}
+for(const level of [4,8,15]){
+ const a=createStage('maze',level,5,0,rng,true);a.hazards=[];a.traps=[];a.mazeBoss=undefined;
+ for(const target of [...a.items.filter(i=>!i.power),{x:a.gate.x+a.gate.w/2,y:a.gate.y+a.gate.h/2}]){
+  for(let i=0;i<120*70&&!a.stageDone&&Math.hypot(a.player.x-target.x,a.player.y-target.y)>4;i++)tick(a,dt,{...emptyInput(),target,route:true},rng)
+  assert(a.stageDone||Math.hypot(a.player.x-target.x,a.player.y-target.y)<=4,'expanded maze tap route '+level)
+ }
+ assert(a.stageDone&&a.switches===a.switchTotal);
+}
+let mb=createStage('maze',3,5,0,rng,true);mb.hazards=[];mb.traps=[];mb.collected=mb.total;mb.switches=mb.switchTotal;mb.player={x:mb.mazeBoss.x,y:mb.mazeBoss.y};let original=mb.mazeBoss.hp;
+tick(mb,dt,{...emptyInput(),action:true},rng);assert.equal(mb.mazeBoss.hp,original-1);assert(!mb.stageDone);
+while(mb.mazeBoss.hp>0){mb.mazeBoss.cooldown=0;mb.dashCooldown=0;tick(mb,dt,{...emptyInput(),action:true},rng)}
+assert(mb.stageDone);const mnext=advanceArcade(mb,rng);assert.equal(mnext.lives,5);assert.equal(mnext.level,4);assert(mnext.score>=mb.score);
+console.log('PASS 240 expanded mazes, real tap navigation, terminal locks and phase boss, life carryover');
+let f=createStage('repair',1,5,0,rng,true);const ferry=f.walls.find(b=>b.ferry);assert(ferry);f.player={x:ferry.x+ferry.w/2,y:ferry.y-20};f.hazards=[];f.traps=[];f.factory.enemies=[];const fx=f.player.x;for(let i=0;i<120;i++)tick(f,dt,emptyInput(),rng);assert(Math.abs(f.player.x-fx)>15);assert(f.grounded&&Math.abs(f.player.y+20-ferry.y)<3);
+f.player={x:f.gate.x-15,y:400};f.grounded=true;const oldX=f.player.x,oldWidth=f.worldWidth;tick(f,dt,emptyInput(),rng);assert.equal(f.level,2);assert(f.worldWidth>oldWidth&&f.player.x===oldX&&f.lives===5&&!f.stageDone);
+for(let i=0;i<15;i++){f.factory.bossHp=0;f.factory.enemies=[];f.hazards=[];f.traps=[];f.player={x:f.gate.x-15,y:400};f.grounded=true;tick(f,dt,emptyInput(),rng)}
+assert(f.level>12&&f.walls.length<65&&f.lives===5&&!f.stageDone);
+f.player.y=450;f.grounded=false;tick(f,dt,emptyInput(),rng);assert.equal(f.lives,4);
+console.log('PASS real ferry carriage, seamless factory sections beyond 12 and lava damage');
+let oo=createStage('orbit',1,5,0,rng,true);oo.next=100;oo.nextBonus=100;oo.orbitCombat.nextWave=100;for(const letter of ['A','B','C','D','E','F']){oo.items.push({...oo.player,taken:false,upgrade:letter});tick(oo,dt,emptyInput(),rng)}
+assert.equal(oo.orbitCombat.upgrades.length,6);oo.orbitCombat.fire=0;tick(oo,dt,emptyInput(),rng);assert(oo.orbitCombat.shots.filter(q=>!q.enemy).length>=5);assert(oo.orbitCombat.shots.some(q=>q.vy>0));assert(oo.orbitCombat.shots.some(q=>q.damage===2));oo.orbitCombat.shots.push({...oo.player,vx:0,vy:0,life:1,enemy:true});tick(oo,dt,emptyInput(),rng);assert.equal(oo.lives,4);assert.equal(oo.orbitCombat.upgrades.length,5);assert(!oo.orbitCombat.upgrades.includes('F'));applyPower(oo,'heart');assert.equal(oo.lives,5);assert.equal(oo.orbitCombat.upgrades.length,5);
+oo.time=45;oo.orbitCombat.nextBoss=45;tick(oo,dt,emptyInput(),rng);assert(oo.orbitCombat.bossHp>0);oo.time=400;tick(oo,dt,emptyInput(),rng);assert(!oo.stageDone&&!oo.lost&&oo.level>12);console.log('PASS all six actual ship upgrades, stacked weapons, loss of one module and life, endless flight');
+let bb=createStage('memory',14,5,1000,rng,true);assert(bb.bricks.some(b=>b.originX!==undefined));breakoutPower(bb,'heart');assert.equal(bb.lives,6);breakoutPower(bb,'wide');const bn=advanceArcade(bb,rng);assert(bn.launched&&bn.lives===6&&bn.wide>0&&bn.paddle===180&&bn.level===15);console.log('PASS endless breakout moving rows, new board automatic launch and carryover');
+
+}
+
+// Complete new endless factory routes using actual jump physics; boss arenas and damage are tested separately.
+for(let level=1;level<=12;level++){
+ const s=createStage('repair',level,3,0,rng,true);s.hazards=[];s.traps=[];s.factory.enemies=[];s.factory.bossHp=0;
+ let floors=s.walls.filter(b=>b.y===420).sort((a,b)=>a.x-b.x),floor=0;
+ for(let i=0;i<120*90&&!s.lost&&s.level===level;i++){
+  const p=s.player;while(floor+1<floors.length&&p.x>=floors[floor+1].x+12)floor++;
+  const b=floors[floor],next=floors[floor+1],gap=next?next.x-b.x-b.w:0;
+  let jump=false,dir=1;
+  if(gap>0&&s.grounded&&p.x>=b.x+b.w-20&&p.x<next.x)jump=true;
+  if(!s.grounded&&!s.airJump&&s.vy>10&&gap>=140&&p.x>b.x+b.w&&p.x<next.x+20)jump=true;
+  if(!s.grounded&&gap>0&&p.x>b.x+b.w-22&&p.x<b.x+b.w-4&&s.vy>0&&s.airJump)dir=0;
+  tick(s,dt,{...emptyInput(),x:dir,jump},rng)
+ }
+ assert.equal(s.level,level+1,'new factory route '+level+' x '+s.player.x+' lives '+s.lives);assert(s.lives>0)
+}
+console.log('PASS actual endless factory route jumps through all 12 new room recipes');
