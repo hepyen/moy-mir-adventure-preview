@@ -1,13 +1,13 @@
 {
-  "version": "5.8.2",
-  "title": "Мой мир 5.8.2 · Фабрика и космос",
+  "version": "5.8.3",
+  "title": "Мой мир 5.8.3 · Исправление запуска аркад",
   "notes": [
-    "Побег с фабрики: 12 разных цехов, конвейеры, подъёмники, пропасти, стрельба и три босса.",
-    "Орбитальный патруль: самонаведение, кристаллы по всему полю, эскадрильи и три флагмана.",
-    "Проверены столкновения, управление и проходимость. Правила наград сохранены."
+    "Исправлена совместимость графики аркад со старыми Android WebView.",
+    "При сбое доступно восстановление вместо чёрного экрана.",
+    "Все новые игровые механики, очки, рекорды и накопления сохранены."
   ],
-  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.8.2/MOY_MIR_5.8.2_OTA.zip",
-  "sha256": "b1313353f476f8e723ff60319d82e51c9d17a7f30d763705a0a5845dbe65288b",
+  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.8.3/MOY_MIR_5.8.3_OTA.zip",
+  "sha256": "e5303a07cfc2ddf506b2b5a32ad9d7ad60e47869798582b28e3c0e9d3df67fef",
   "nativeBaseVersion": "3.3.0",
   "required": true,
   "apkUrl": "https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.4.7.html"
