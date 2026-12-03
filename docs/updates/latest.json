@@ -1,14 +1,13 @@
 {
-  "version": "5.8.4",
-  "title": "Мой мир 5.8.4 · Пять новых аркад",
+  "version": "5.8.5",
+  "title": "Мой мир 5.8.5 · Сложнее космический патруль",
   "notes": [
-    "Пять новых героев; прежние роботы доступны для выбора в гараже.",
-    "Непрерывные забеги, дополнительные жизни без ограничения в три, расширенные лабиринты и переправы над лавой.",
-    "Корабль с шестью накапливаемыми модулями A–F; попадание снимает одну жизнь и последний модуль.",
-    "Бесконечные волны блоков. Проверена совместимость со старым WebView."
+    "Бонусы появляются раз в 11–16 секунд, модули реже.",
+    "Противники бронированы и восстанавливают защитные барьеры; флагманы меняют схему атаки.",
+    "Проверены длинные полёты, столкновения и совместимость со старым WebView."
   ],
-  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.8.4/MOY_MIR_5.8.4_OTA.zip",
-  "sha256": "a709fb6f6fc0198571decfb6df13a066e4fbcb748287b9b0d37a0fd7a56428a9",
+  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.8.5/MOY_MIR_5.8.5_OTA.zip",
+  "sha256": "cb54c2dbe4feb1be97aea6dfd99af9932dcf0f743af7afb2869cd640788d3008",
   "nativeBaseVersion": "3.3.0",
   "required": true,
   "apkUrl": "https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.4.7.html"
