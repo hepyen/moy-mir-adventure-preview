@@ -15,35 +15,39 @@ for(let level=1;level<=12;level++){
 }
 for(let level=1;level<=12;level++){
  const s=createStage('repair',level,3,0,rng);
- // test full platform route with collision, no bypass/teleport; hazards separately tested.
- s.hazards=[];s.traps=[];
- for(const p of s.walls.slice(1)){const target=p.x+p.w/2;const dir=Math.sign(target-s.player.x);const jumpAt=Math.min(Math.abs(target-s.player.x),80); // move toward platform edge first where necessary
-  const support=s.walls.find(b=>Math.abs(s.player.y+20-b.y)<2&&s.player.x>b.x-12&&s.player.x<b.x+b.w+12);assert(support);
-  const from=Math.max(support.x+16,Math.min(support.x+support.w-16,target-dir*110));for(let i=0;i<500&&Math.abs(s.player.x-from)>2;i++)tick(s,dt,{...emptyInput(),x:Math.sign(from-s.player.x)},rng);
-  tick(s,dt,{...emptyInput(),jump:true,x:dir},rng);
-  for(let i=0;i<250&&!s.grounded&&!s.stageDone;i++){const dx=target-s.player.x;tick(s,dt,{...emptyInput(),x:Math.abs(dx)<2?0:Math.sign(dx)},rng)}
-  assert(s.grounded||s.stageDone,'not grounded');assert(Math.abs(s.player.y+20-p.y)<2||s.stageDone,'missed platform '+level+' '+JSON.stringify(p)+' '+JSON.stringify(s.player));
+ // Geometry pass: disable damage separately, but use actual jumps, belts, collisions and collection.
+ s.hazards=[];s.traps=[];s.factory.enemies=[];s.factory.bossHp=0;
+ const floors=s.walls.filter(b=>b.y===420).sort((a,b)=>a.x-b.x);let floor=0;
+ for(let i=0;i<120*90&&!s.stageDone&&!s.lost;i++){
+  const p=s.player;
+  while(floor+1<floors.length&&p.x>=floors[floor+1].x+12)floor++;
+  const b=floors[floor],next=floors[floor+1],gap=next?next.x-b.x-b.w:0;
+  let jump=false;
+  if(gap>0&&s.grounded&&p.x>=b.x+b.w-20&&p.x<next.x)jump=true;
+  if(!s.grounded&&!s.airJump&&s.vy>10&&gap>=140&&p.x<next.x+20)jump=true;
+  tick(s,dt,{...emptyInput(),x:1,jump},rng)
  }
- assert(s.stageDone,'factory '+level+' '+s.collected);console.log('PASS factory route stage',level,s.collected,s.time.toFixed(1));
+ assert(s.stageDone,'factory '+level+' '+s.collected+'/'+s.total+' x '+s.player.x+' lives '+s.lives);
+ console.log('PASS factory route stage',level,s.collected,s.time.toFixed(1));
 }
 for(let level=1;level<=12;level++){
  const s=createStage('orbit',level,3,0,rng);
  // Controller prioritizes bonuses and predicts collisions 0.6 seconds ahead.
  let target={...s.player};
- for(let i=0;i<120*(s.limit+1)&&!s.stageDone&&!s.lost;i++){
+ for(let i=0;i<120*(s.limit+26)&&!s.stageDone&&!s.lost;i++){
   if(i%8===0){
    const slow=s.bonus.slow>0?.48:1,fall=(145+level*13*.72+s.time*1.8*.72)*slow;
    const picks=s.items.filter(p=>!p.taken&&p.y>15&&p.y<s.height-25).map(p=>({p,x:p.x,y:Math.min(s.height-40,p.y+fall*.28),weight:p.power?(p.power==='heart'&&s.lives===3?0.8:1.9):1}));
-   const options=[...picks,{x:s.player.x,y:s.player.y,weight:.05},{x:70,y:470,weight:.08},{x:s.width-70,y:470,weight:.08},{x:s.width/2,y:520,weight:.08}];
+   const boss=s.orbitCombat.ships.find(e=>e.kind==='boss');const bx=boss?boss.homeX+Math.sin((boss.age+.68)*.85+boss.phase)*125:0;const attack=boss&&s.collected>=s.total?[{x:bx,y:430,weight:4},{x:bx-35,y:480,weight:3.7},{x:bx+35,y:480,weight:3.7}]:[];const options=[...attack,...picks,{x:s.player.x,y:s.player.y,weight:.05},{x:70,y:470,weight:.08},{x:s.width-70,y:470,weight:.08},{x:s.width/2,y:520,weight:.08}];
    let best=-Infinity;
    for(const q of options){const dist=Math.hypot(s.player.x-q.x,s.player.y-q.y),travel=Math.min(.65,dist/290);let risk=0;
     for(const h of s.hazards)for(let t=.08;t<=.65;t+=.08){const k=Math.min(1,290*t/Math.max(1,dist)),px=s.player.x+(q.x-s.player.x)*k,py=s.player.y+(q.y-s.player.y)*k,distH=Math.hypot(px-(h.x+h.vx*t*slow),py-(h.y+h.vy*t*slow));if(distH<h.r+27)risk+=s.bonus.shield>t?0:1.5;else if(distH<h.r+55)risk+=.12}
-    const value=q.weight*2-dist/280-risk-travel*.1;if(value>best){best=value;target={x:q.x,y:q.y}}
+    for(const h of s.orbitCombat.shots.filter(h=>h.enemy))for(let t=.08;t<=.65;t+=.08){const k=Math.min(1,290*t/Math.max(1,dist)),px=s.player.x+(q.x-s.player.x)*k,py=s.player.y+(q.y-s.player.y)*k;if(Math.hypot(px-h.x-h.vx*t*slow,py-h.y-h.vy*t*slow)<28)risk+=s.bonus.shield>t?0:2}const value=q.weight*2-dist/280-risk-travel*.1;if(value>best){best=value;target={x:q.x,y:q.y}}
    }
   }
   tick(s,dt,{...emptyInput(),target},rng)
  }
- assert(s.stageDone,'orbit '+level+' '+s.collected+'/'+s.total+' lives '+s.lives);console.log('PASS orbit stage',level,s.collected,s.lives)
+ assert(s.stageDone,'orbit '+level+' '+s.collected+'/'+s.total+' lives '+s.lives+' boss '+s.orbitCombat.bossHp);console.log('PASS orbit stage',level,s.collected,s.lives)
 }
 for(let level=1;level<=12;level++){
  const s=createStage('memory',level,3,0,rng);tick(s,dt,{...emptyInput(),action:true},rng);assert(s.launched);
@@ -97,8 +101,36 @@ k=createStage('memory',1);for(let i=0;i<3;i++)damageBrick(k,k.bricks[i],()=>.5);
 // New levels and actual traps/core interactions.
 for(const game of ['maze','orbit','repair','memory']){assert.equal(stages(game),12);assert.equal(new Set(Array.from({length:12},(_,i)=>stageName(game,i+1))).size,12)}
 for(const game of ['maze','repair']){
- const t=createStage(game,8);t.hazards=[];t.traps=[{...t.player,r:23,phase:3,period:4}];assert(trapWarning(t.traps[0],0));assert(trapActive(t.traps[0],0));tick(t,dt,emptyInput(),rng);assert.equal(t.lives,2,game+' electrical damage');
+ const t=createStage(game,8);t.hazards=[];if(t.factory)t.factory.enemies=[];t.traps=[{...t.player,r:23,phase:3,period:4}];assert(trapWarning(t.traps[0],0));assert(trapActive(t.traps[0],0));tick(t,dt,emptyInput(),rng);assert.equal(t.lives,2,game+' electrical damage');
 }
 const layouts=new Set();for(let level=1;level<=12;level++){const a=createStage('memory',level);layouts.add(a.bricks.map(b=>b.x+','+b.y).join('|'));if(level>=7){const core=a.bricks.find(b=>b.core);assert(core&&core.hp===4);damageBrick(a,core,rng,3);assert.equal(core.hp,1);damageBrick(a,core,rng);assert(a.items.some(i=>i.power==='laser'))}}assert.equal(layouts.size,12);
 assert(createStage('repair',12).hazards.some(h=>h.kind===3));assert(createStage('repair',12).traps.length>0);
 console.log('PASS 12 distinct brick layouts, 4-hit cores, electric trap damage and factory presses');
+
+// Factory: real collisions, automatic held fire, boss armor cycle, movement and respawn.
+for(const level of [4,8,12]){
+ const a=createStage('repair',level,3,0,rng),boss=a.factory.enemies.find(e=>e.kind==='boss');
+ assert(boss&&a.factory.bossHp===boss.max);
+ // Isolated combat arena, real boss shots and real player weapon.
+ a.hazards=[];a.traps=[];a.factory.enemies=[boss];a.items=[];a.total=0;a.player={x:boss.homeX-180,y:400};a.checkpoint={...a.player};
+ for(let i=0;i<120*2&&!a.lost;i++)tick(a,dt,{...emptyInput(),action:true},rng);
+ assert.equal(boss.hp,boss.max,'closed boss armor '+level);
+ for(let i=0;i<120*30&&!boss.dead&&!a.lost;i++){
+  const incoming=a.factory.shots.find(q=>q.enemy&&q.vx<0&&q.x-a.player.x<100&&q.x>a.player.x&&Math.abs(q.y-a.player.y)<40);
+  tick(a,dt,{...emptyInput(),action:true,jump:!!incoming&&a.grounded},rng)
+ }
+ assert(boss.dead&&!a.lost,'factory boss '+level+' hp '+boss.hp+' lives '+a.lives);
+ console.log('PASS factory boss arena',level,a.lives)
+}
+let fa=createStage('repair',2);fa.hazards=[];fa.traps=[];fa.factory.enemies=[];let belt=fa.walls.find(b=>b.belt);fa.player={x:belt.x+80,y:400};let px=fa.player.x;for(let i=0;i<60;i++)tick(fa,dt,emptyInput(),rng);assert(Math.abs(fa.player.x-px)>20);
+fa=createStage('repair',3);fa.hazards=[];fa.traps=[];fa.factory.enemies=[];let lift=fa.walls.find(b=>b.lift);fa.player={x:lift.x+lift.w/2,y:lift.y-20};for(let i=0;i<60;i++)tick(fa,dt,emptyInput(),rng);assert(Math.abs(fa.player.y+20-lift.y)<3);
+fa=createStage('repair',1);fa.hazards=[];fa.traps=[];fa.factory.enemies=[];fa.player.y=fa.height+60;fa.grounded=false;tick(fa,dt,emptyInput(),rng);assert.equal(fa.lives,2);assert.deepEqual(fa.player,fa.checkpoint);
+console.log('PASS conveyor motion, lift carriage and pit respawn');
+// All lanes receive crystals and meteors; homing adjusts both velocity axes.
+const seenGems=new Set(),seenRocks=new Set();let homingSeen=false,shipSeen=false;
+let oa=createStage('orbit',6);oa.bonus.shield=100;for(let i=0;i<120*19;i++){tick(oa,dt,emptyInput(),rng);for(const q of oa.items)if(!q.power)seenGems.add(Math.min(4,Math.floor(q.x/96)));for(const q of oa.hazards){seenRocks.add(Math.min(4,Math.floor(q.homeX/96)));if(q.homing)homingSeen=true}if(oa.orbitCombat.ships.length)shipSeen=true}
+assert.equal(seenGems.size,5);assert.equal(seenRocks.size,5);assert(homingSeen&&shipSeen);
+oa=createStage('orbit',6);oa.next=100;oa.nextBonus=100;oa.orbitCombat.nextWave=100;oa.orbitCombat.fire=100;oa.player={x:390,y:480};
+const h={x:50,y:200,homeX:50,homeY:200,vx:0,vy:120,r:20,phase:0,homing:true,lock:0,chase:2.4,hp:2};oa.hazards=[h];for(let i=0;i<60;i++)tick(oa,dt,emptyInput(),rng);assert(h.vx>50&&h.vy!==120);
+oa.orbitCombat.shots=[{...oa.player,vx:0,vy:0,life:1,enemy:true}];tick(oa,dt,emptyInput(),rng);assert.equal(oa.lives,2);
+console.log('PASS all five crystal/meteor lanes, two-axis homing, enemy waves and projectile damage');
