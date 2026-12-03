@@ -1,13 +1,14 @@
 {
-  "version": "5.8.3",
-  "title": "Мой мир 5.8.3 · Исправление запуска аркад",
+  "version": "5.8.4",
+  "title": "Мой мир 5.8.4 · Пять новых аркад",
   "notes": [
-    "Исправлена совместимость графики аркад со старыми Android WebView.",
-    "При сбое доступно восстановление вместо чёрного экрана.",
-    "Все новые игровые механики, очки, рекорды и накопления сохранены."
+    "Пять новых героев; прежние роботы доступны для выбора в гараже.",
+    "Непрерывные забеги, дополнительные жизни без ограничения в три, расширенные лабиринты и переправы над лавой.",
+    "Корабль с шестью накапливаемыми модулями A–F; попадание снимает одну жизнь и последний модуль.",
+    "Бесконечные волны блоков. Проверена совместимость со старым WebView."
   ],
-  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.8.3/MOY_MIR_5.8.3_OTA.zip",
-  "sha256": "e5303a07cfc2ddf506b2b5a32ad9d7ad60e47869798582b28e3c0e9d3df67fef",
+  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.8.4/MOY_MIR_5.8.4_OTA.zip",
+  "sha256": "a709fb6f6fc0198571decfb6df13a066e4fbcb748287b9b0d37a0fd7a56428a9",
   "nativeBaseVersion": "3.3.0",
   "required": true,
   "apkUrl": "https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.4.7.html"
