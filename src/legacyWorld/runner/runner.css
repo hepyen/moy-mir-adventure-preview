@@ -45,3 +45,40 @@
 .ship-modules{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:6px 0}.ship-modules span{display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 1px;border:1px solid #365364;border-radius:6px;background:#132a3c;color:#8aa5b7;min-width:0}.ship-modules b{font-size:15px}.ship-modules small{font-size:8px;line-height:1.15;overflow-wrap:anywhere}.ship-modules .equipped{background:#195649;border-color:#79ebc1;color:#c5ffe7}.maze-phase-button{border:1px solid #6be3d3;background:#245b59;color:#e3ffff;padding:7px 12px;border-radius:8px;font-weight:800;min-height:36px}.maze-phase-button:disabled{opacity:.55}.runner-robot .arcade-hero,.action-avatar .arcade-hero{width:88%;height:88%}.mode-orbit .action-avatar .arcade-hero{width:74%;height:74%}.arcade-character-choice{display:grid;gap:4px;padding:8px;color:#c8e9f1;font-size:12px;border:1px solid #47717e;border-radius:10px}.arcade-character-choice select{width:100%;padding:8px;border:1px solid #567d88;border-radius:7px;background:#163747;color:#e6f9ff}.arcade-game-row{display:grid;gap:4px}.arcade-game-row>button{width:100%}.arcade-menu .arcade-game-row .arcade-character-choice{margin-bottom:3px}.hero-tail{transform-origin:40px 80px;animation:heroTail .65s ease-in-out infinite alternate}.hero-leg{transform-origin:60px 95px;animation:heroFeet .25s ease-in-out infinite alternate}@keyframes heroTail{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}@keyframes heroFeet{from{transform:scaleX(.9)}to{transform:scaleX(1.05)}}
 
 .orbit-barrier-hud{color:#a6e4ff}.orbit-barrier-hud i{background:#75cfff}.orbit-barrier-hud>div{background:#25445a}
+
+.tactical-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px;border:1px solid #406a7c;border-radius:12px;background:linear-gradient(145deg,#173b4c,#102435);margin:5px 0;color:#d9f6fc}.tactical-controls>div:first-child{flex:1;min-width:100px}.tactical-controls small{font-size:10px;font-weight:700;letter-spacing:.03em}.tactical-track{height:6px;border-radius:8px;background:#233e51;overflow:hidden;margin-top:5px}.tactical-track i{display:block;height:100%;background:linear-gradient(90deg,#65d0d5,#c6f494);border-radius:8px}.tactical-buttons{display:flex;gap:4px;flex-wrap:wrap}.tactical-controls button{border:1px solid #78d6d3;border-radius:8px;background:#245969;color:#ecfeff;padding:7px 9px;font-size:11px;font-weight:750;min-height:36px;touch-action:manipulation}.tactical-controls button:disabled{opacity:.42}.echo-modules{grid-template-columns:repeat(7,minmax(0,1fr))}.echo-modules small{font-size:7.5px}
+
+.raid-stage canvas{touch-action:none;width:100%;height:100%;display:block}.raid-upgrades button{display:flex;flex-direction:column;gap:3px;min-width:72%;font-size:15px}.raid-upgrades button small{font-size:11px;font-weight:400}.raid-modal .action-stage{max-height:62vh}.raid-modal .action-stage-label{min-height:34px}
+
+/* Playing layout: controls are part of the arena, never below long instructions. */
+.action-modal[data-phase=playing] .action-mission-brief,.action-modal[data-phase=playing] .action-hint,.action-modal[data-phase=playing] .gesture-guide,.action-modal[data-phase=playing] .action-footer{display:none}
+.action-modal[data-phase=playing] .action-header{margin-bottom:5px}.action-modal[data-phase=playing] .action-stage-label{min-height:20px;max-height:28px;overflow:hidden}.action-modal[data-phase=playing] .action-hud>div{padding:5px 2px}.action-modal[data-phase=playing] .action-progress{margin:4px 0}
+.action-modal[data-phase=playing] .action-bonuses{min-height:0;max-height:44px;overflow:hidden}.action-modal[data-phase=playing] .ship-modules{margin:3px 0}.action-modal[data-phase=playing] .ship-modules span{padding:2px 1px}
+.robot-runner:not(.action-modal)[data-phase=playing] .runner-rules,.robot-runner:not(.action-modal)[data-phase=playing] .gesture-guide{display:none}
+@media(orientation:portrait){
+.action-modal[data-phase=playing] .action-shell{padding:8px}.action-modal[data-phase=playing] .action-stage{height:auto;max-height:none;max-width:100%;margin:0 auto}
+.action-modal[data-phase=playing][data-game=orbit] .action-stage,.action-modal[data-phase=playing][data-game=memory] .action-stage{width:min(100%,calc((100dvh - 310px) * .77419))}
+.action-modal[data-phase=playing][data-game=orbit][data-boss=active] .action-stage{width:min(100%,calc((100dvh - 365px) * .77419))}
+.action-modal[data-phase=playing][data-game=maze] .action-stage{width:min(100%,calc((100dvh - 245px) * .78571))}
+.action-modal[data-phase=playing][data-game=maze][data-boss=active] .action-stage{width:min(100%,calc((100dvh - 270px) * .78571))}
+.action-modal[data-phase=playing][data-game=raid] .action-stage{width:min(100%,calc((100dvh - 230px) * .75))}
+.action-modal[data-phase=playing][data-game=repair] .action-stage{width:100%;margin-top:5px}
+}
+@media(orientation:landscape) and (max-height:520px){
+.action-modal[data-phase=playing] .action-shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,32%);gap:3px 8px;align-items:start;padding:4px 8px}
+.action-modal[data-phase=playing] .action-header,.action-modal[data-phase=playing] .action-hud,.action-modal[data-phase=playing] .action-stage-label,.action-modal[data-phase=playing] .action-progress{grid-column:1/-1}
+.action-modal[data-phase=playing] .action-stage{grid-column:1;grid-row:5/span 10;max-height:calc(100dvh - 132px);height:calc(100dvh - 132px);width:auto;max-width:100%;margin:0 auto;align-self:start}
+.action-modal[data-phase=playing] .factory-boss-hud,.action-modal[data-phase=playing] .tactical-controls,.action-modal[data-phase=playing] .factory-controls,.action-modal[data-phase=playing] .ship-modules,.action-modal[data-phase=playing] .action-bonuses{grid-column:2;min-width:0;margin:0}
+.action-modal[data-phase=playing] .tactical-controls{flex-direction:column;align-items:stretch;gap:4px}.action-modal[data-phase=playing] .tactical-buttons{justify-content:center}.action-modal[data-phase=playing] .factory-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}.action-modal[data-phase=playing] .factory-controls button{min-height:32px;padding:5px}
+.action-modal[data-phase=playing] .ship-modules{grid-template-columns:repeat(4,minmax(0,1fr))}.action-modal[data-phase=playing] .action-bonuses{max-height:30px}
+.robot-runner:not(.action-modal)[data-phase=playing] .runner-stage{height:calc(100dvh - 185px);max-height:calc(100dvh - 185px)}
+.robot-runner:not(.action-modal)[data-phase=playing] .tactical-controls{max-width:600px;margin:3px auto}
+}
+@supports not (height:100dvh){.action-modal[data-phase=playing] .action-stage{max-height:50vh}}
+
+@media(orientation:portrait) and (max-height:700px){
+.action-modal[data-phase=playing][data-game=orbit] .action-stage{width:min(100%,calc((100dvh - 350px) * .77419))}
+.action-modal[data-phase=playing][data-game=orbit][data-boss=active] .action-stage{width:min(100%,calc((100dvh - 385px) * .77419))}
+.action-modal[data-phase=playing] .echo-modules span small{display:none}.action-modal[data-phase=playing] .echo-modules span{padding:1px 2px}.action-modal[data-phase=playing] .echo-modules b{font-size:13px}.action-modal[data-phase=playing][data-game=orbit] .action-bonuses{font-size:9px;max-height:22px}
+.action-modal[data-phase=playing] .tactical-controls{padding:4px 6px;margin:3px 0}
+}

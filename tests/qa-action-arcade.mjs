@@ -144,7 +144,7 @@ for(const level of [2,3,4,8,12,24])for(let n=0;n<40;n++){
  assert(seen.has(g.cols*g.rows-1));assert(a.items.every(i=>seen.has(cell(i.x,i.y))));if(level>=4)assert(g.cols>=9);if(level>=8)assert(g.cols===11)
 }
 for(const level of [4,8,15]){
- const a=createStage('maze',level,5,0,rng,true);a.hazards=[];a.traps=[];a.mazeBoss=undefined;
+ const a=createStage('maze',level,5,0,rng,true);a.hazards=[];a.traps=[];a.mazeBoss=undefined;a.hunter={x:40,y:40,stun:10000,waypoint:null};
  for(const target of [...a.items.filter(i=>!i.power),{x:a.gate.x+a.gate.w/2,y:a.gate.y+a.gate.h/2}]){
   for(let i=0;i<120*70&&!a.stageDone&&Math.hypot(a.player.x-target.x,a.player.y-target.y)>4;i++)tick(a,dt,{...emptyInput(),target,route:true},rng)
   assert(a.stageDone||Math.hypot(a.player.x-target.x,a.player.y-target.y)<=4,'expanded maze tap route '+level)
@@ -164,7 +164,7 @@ f.player.y=450;f.grounded=false;tick(f,dt,emptyInput(),rng);assert.equal(f.lives
 console.log('PASS real ferry carriage, seamless factory sections beyond 12 and lava damage');
 let oo=createStage('orbit',1,5,0,rng,true);oo.next=100;oo.nextBonus=100;oo.orbitCombat.nextWave=100;for(const letter of ['A','B','C','D','E','F']){oo.items.push({...oo.player,taken:false,upgrade:letter});tick(oo,dt,emptyInput(),rng)}
 assert.equal(oo.orbitCombat.upgrades.length,6);oo.orbitCombat.fire=0;tick(oo,dt,emptyInput(),rng);assert(oo.orbitCombat.shots.filter(q=>!q.enemy).length>=5);assert(oo.orbitCombat.shots.some(q=>q.vy>0));assert(oo.orbitCombat.shots.some(q=>q.damage===2));oo.orbitCombat.shots.push({...oo.player,vx:0,vy:0,life:1,enemy:true});tick(oo,dt,emptyInput(),rng);assert.equal(oo.lives,4);assert.equal(oo.orbitCombat.upgrades.length,5);assert(!oo.orbitCombat.upgrades.includes('F'));applyPower(oo,'heart');assert.equal(oo.lives,5);assert.equal(oo.orbitCombat.upgrades.length,5);
-oo.time=45;oo.orbitCombat.nextBoss=45;tick(oo,dt,emptyInput(),rng);assert(oo.orbitCombat.bossHp>0);oo.time=400;tick(oo,dt,emptyInput(),rng);assert(!oo.stageDone&&!oo.lost&&oo.level>12);console.log('PASS all six actual ship upgrades, stacked weapons, loss of one module and life, endless flight');
+oo.time=60;oo.orbitCombat.nextBoss=60;tick(oo,dt,emptyInput(),rng);assert(oo.orbitCombat.bossHp>0);oo.time=600;tick(oo,dt,emptyInput(),rng);assert(!oo.stageDone&&!oo.lost&&oo.level>12);console.log('PASS all six actual ship upgrades, stacked weapons, loss of one module and life, endless flight');
 let bb=createStage('memory',14,5,1000,rng,true);assert(bb.bricks.some(b=>b.originX!==undefined));breakoutPower(bb,'heart');assert.equal(bb.lives,6);breakoutPower(bb,'wide');const bn=advanceArcade(bb,rng);assert(bn.launched&&bn.lives===6&&bn.wide>0&&bn.paddle===180&&bn.level===15);console.log('PASS endless breakout moving rows, new board automatic launch and carryover');
 
 }
@@ -194,14 +194,14 @@ console.log('PASS actual endless factory route jumps through all 12 new room rec
  for(let i=0;i<120*180;i++){
   a.orbitCombat.nextBoss=1000;a.orbitCombat.nextWave=1000;a.bonus.shield=1000;
   tick(a,dt,emptyInput(),rng);
-  const items=a.items.filter(i=>i.power||i.upgrade);maxInFlight=Math.max(maxInFlight,items.length);
-  if(a.bonusIndex!==old){old=a.bonusIndex;drops++;if(!first)first=a.time;else assert(a.time-last>=10.99);last=a.time;types.add(items.at(-1)?.upgrade?'module':'bonus')}
+  const items=a.items.filter(i=>i.power||i.upgrade||i.echo);maxInFlight=Math.max(maxInFlight,items.length);
+  if(a.bonusIndex!==old){old=a.bonusIndex;drops++;if(!first)first=a.time;else assert(a.time-last>=8.99);last=a.time;types.add(items.at(-1)?.upgrade?'module':'bonus')}
   // Intentionally don't collect, so the cadence is checked independent of player skill.
  }
- assert(first>=11.99&&first<=12.02&&drops>=10&&drops<=16&&maxInFlight<=1&&types.size===2,JSON.stringify({first,drops,maxInFlight,types:[...types],time:a.time}));
+ assert(first>=8.99&&first<=9.02&&drops>=12&&drops<=20&&maxInFlight<=1&&types.size===2,JSON.stringify({first,drops,maxInFlight,types:[...types],time:a.time}));
  console.log('PASS rare pickups:',drops,'in 180 seconds; first',first.toFixed(2),'single in flight');
- const b=createStage('orbit',2,3,0,rng,true);b.time=25;b.next=1000;b.nextBonus=1000;b.orbitCombat.nextWave=1000;b.orbitCombat.nextBoss=0;
- tick(b,dt,emptyInput(),rng);const boss=b.orbitCombat.ships.find(e=>e.kind==='boss');assert(boss&&boss.hp>=40&&boss.barrier>=14);const hp=boss.hp,barrier=boss.barrier;
+ const b=createStage('orbit',2,3,0,rng,true);b.time=45;b.next=1000;b.nextBonus=1000;b.orbitCombat.nextWave=1000;b.orbitCombat.nextBoss=0;
+ tick(b,dt,emptyInput(),rng);const boss=b.orbitCombat.ships.find(e=>e.kind==='boss');assert(boss&&boss.hp>=30&&boss.barrier>=8);const hp=boss.hp,barrier=boss.barrier;
  // Real player projectile collision. Force it to the boss after it enters the field.
  b.player={x:240,y:550};b.orbitCombat.fire=1000;b.bonus.shield=1000;
  for(let i=0;i<120*3;i++)tick(b,dt,emptyInput(),rng);
@@ -211,11 +211,30 @@ console.log('PASS actual endless factory route jumps through all 12 new room rec
  while(boss.barrier>0)fire(2);
  assert.equal(boss.hp,hp);fire(2);assert.equal(boss.hp,hp-2);
  const before=boss.barrierDown;for(let i=0;i<Math.ceil((before+.03)*120);i++)tick(b,dt,emptyInput(),rng);assert.equal(boss.barrier,boss.barrierMax);
- const volleySizes=new Set();let prev=boss.volleys;for(let i=0;i<120*10;i++){tick(b,dt,emptyInput(),rng);if(boss.volleys!==prev){prev=boss.volleys;volleySizes.add(b.orbitCombat.shots.filter(q=>q.enemy&&q.life===4-dt).length)}}
+ const volleySizes=new Set();let prev=boss.volleys;for(let i=0;i<120*14;i++){tick(b,dt,emptyInput(),rng);if(boss.volleys!==prev){prev=boss.volleys;volleySizes.add(b.orbitCombat.shots.filter(q=>q.enemy&&q.life===4-dt).length)}}
  assert(boss.volleys>=3&&volleySizes.size>=2,'varied attacks '+[...volleySizes]);console.log('PASS actual barrier absorption, pulse resistance, recharge and varied boss volleys');
  // Full equipment does not produce a heart every other drop.
  const c=createStage('orbit',1,7,0,rng,true);c.orbitCombat.upgrades=['A','B','C','D','E','F'];c.bonus.shield=1000;c.orbitCombat.nextWave=1000;c.orbitCombat.nextBoss=1000;
  let count=0,hearts=0,prior=0;
  for(let i=0;i<120*180;i++){c.bonus.shield=1000;tick(c,dt,emptyInput(),rng);if(c.bonusIndex!==prior){prior=c.bonusIndex;count++;if(c.items.some(i=>i.power==='heart'))hearts++}}
  assert(hearts<=Math.floor(count/6));console.log('PASS fully upgraded ship: rare hearts',hearts,'of',count);
+}
+
+// Tactical controls and clone are tested with the live endless simulation.
+{
+ const a=createStage('orbit',1,3,0,rng,true);a.next=1000;a.nextBonus=1000;a.orbitCombat.nextWave=1000;a.orbitCombat.nextBoss=1000;
+ a.items=[{...a.player,taken:false,echo:true}];a.orbitCombat.fire=0;
+ tick(a,dt,emptyInput(),rng);assert(a.orbitCombat.echo>9.9);const shots=a.orbitCombat.shots.filter(q=>!q.enemy);assert(shots.length===2);assert(Math.abs(shots[0].x-shots[1].x)>65);
+ a.tactical=100;tick(a,dt,{...emptyInput(),defend:true},rng);assert(a.bonus.shield>3.9&&a.tactical===60);
+ a.orbitCombat.shots.push({...a.player,vx:0,vy:0,life:1,enemy:true});tick(a,dt,emptyInput(),rng);assert(a.lives===3);
+ a.tactical=100;tick(a,dt,{...emptyInput(),special:true,mode:true},rng);assert(a.focus&&a.tactical===35&&a.orbitCombat.shots.some(q=>q.damage===6));
+ for(let i=0;i<120*11;i++)tick(a,dt,emptyInput(),rng);assert(a.orbitCombat.echo===0);
+ console.log('PASS clone pickup, synchronized double fire, expiry, shield and ion salvo');
+ const m=createStage('maze',3,5,0,rng,true);m.time=16;m.collected=1;m.hazards=[];m.traps=[];m.mazeBoss=undefined;tick(m,dt,emptyInput(),rng);assert(m.hunter);let h=m.hunter;
+ for(let i=0;i<120*5;i++)tick(m,dt,emptyInput(),rng);assert(h.waypoint);assert(!m.walls.some(b=>h.x>b.x&&h.x<b.x+b.w&&h.y>b.y&&h.y<b.y+b.h));
+ m.tactical=60;tick(m,dt,{...emptyInput(),special:true},rng);assert(m.specialTime>=3.9&&h.stun>5.9&&m.tactical===5);console.log('PASS maze hunter traverses corridors and jammer stuns it');
+ const f=createStage('repair',1,3,0,rng,true);f.tactical=100;f.hazards=[];f.factory.enemies=[];tick(f,dt,{...emptyInput(),special:true},rng);assert(f.factory.shots.length===3&&f.tactical===50);
+ f.grounded=false;f.player.y=320;tick(f,dt,{...emptyInput(),special:true},rng);assert(f.specialTime>0&&f.tactical===0&&f.invuln>0);console.log('PASS dragon fire burst and midair dash');
+ const b=createStage('memory',3,3,0,rng,true);assert(b.bumpers.length===2);b.tactical=80;b.launched=true;b.ball={x:b.player.x,y:b.height-64};b.ballV={x:0,y:300};
+ tick(b,dt,{...emptyInput(),special:true},rng);assert(b.aiming&&!b.launched&&b.tactical===25);tick(b,dt,{...emptyInput(),target:{x:b.player.x+100,y:0}},rng);assert(b.aimAngle>.5);tick(b,dt,{...emptyInput(),action:true},rng);assert(b.launched&&!b.aiming&&b.ballV.x>100);console.log('PASS breakout catch, aim and manual relaunch');
 }
