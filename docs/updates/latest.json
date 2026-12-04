@@ -1,15 +1,12 @@
 {
-  "version": "5.8.8",
-  "title": "Мой мир 5.8.8 · 100 космических боссов",
+  "version": "5.8.9",
+  "title": "Мой мир 5.8.9 · восстановление запуска",
   "notes": [
-    "Кристальный рейд: видимая кнопка запуска и перемещение одиночным касанием.",
-    "Орбитальный патруль: 100 боссов, 10 семейств, перехватываемые ракеты и подкрепления.",
-    "Комплект A–F открывает суперкорабль и ОМЕГА-импульс. Постоянные усиления после каждой победы сохраняются до конца партии.",
-    "Проверены все 100 профилей боссов, четыре 4-минутных полёта и мобильное касание."
+    "Восстановление запуска и экран загрузки. При белом экране установите APK восстановления поверх приложения."
   ],
-  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.8.8/MOY_MIR_5.8.8_OTA.zip",
-  "sha256": "07b1c4622cb1ff95d89bc9b16c0323d436c211e5a71a613e5106318fa83e9845",
+  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.8.9/MOY_MIR_5.8.9_OTA.zip",
+  "sha256": "ac4d030499c94d97b6eb15395bb50d7b9a14be3444507579223fd5a5b71e52d9",
   "nativeBaseVersion": "3.3.0",
   "required": true,
-  "apkUrl": "https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.4.7.html"
+  "apkUrl": "https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.4.8.html"
 }
