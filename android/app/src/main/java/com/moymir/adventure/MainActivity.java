@@ -8,7 +8,7 @@ import com.getcapacitor.plugin.WebView;
 import com.moymir.adventure.alarm.MiroAlarmPlugin;
 
 public class MainActivity extends BridgeActivity {
-    private static final String RECOVERY_TOKEN = "moymir_recovery_3_8_5_done";
+    private static final String RECOVERY_TOKEN = "moymir_recovery_5_8_9_done";
 
     /**
      * Runs before Capacitor Bridge creates the WebView.
