@@ -12,6 +12,7 @@ export function validSessionState(x:unknown,game:string):boolean{
  if(game==='raid')return !x.lost&&n('t','round','hp','cargo','capacity','energy','quota','delivered','bank')&&Number(x.hp)>0&&Number(x.capacity)>=Number(x.cargo)&&record(x.player)&&record(x.modules)&&record(x.dock)&&a('rocks','ore','enemies','bullets','choice')
  if(!['maze','orbit','repair','memory'].includes(game)||x.game!==game||x.endless!==true||x.lost||x.stageDone||!n('time','level','lives','width','height','worldWidth','tactical')||Number(x.lives)<=0||!record(x.player)||!record(x.bonus)||!a('walls','items','hazards','bricks','guardCells','traps','shots','bumpers','particles','bonusBag'))return false
  if(game==='orbit'&&(!record(x.orbitCombat)||!Array.isArray(x.orbitCombat.upgrades)||!Array.isArray(x.orbitCombat.ships)||!Array.isArray(x.orbitCombat.shots)))return false
+ if(game==='orbit'&&record(x.orbitCombat)&&x.orbitCombat.campaign!==undefined){const c=x.orbitCombat.campaign;if(!record(c)||!number(c.defeated)||!Number.isInteger(c.defeated)||c.defeated>=100||!number(c.superCd)||!number(c.supportCd)||!number(c.shieldCd)||!number(c.intercepted)||!number(c.rewardTime)||typeof c.reward!=='string'||typeof c.superSeen!=='boolean'||c.completed!==false)return false}
  if(game==='repair'&&(!record(x.factory)||!Array.isArray(x.factory.enemies)||!Array.isArray(x.factory.shots)))return false
  if(game==='maze'&&!record(x.mazeGrid))return false
  return game!=='memory'||record(x.ball)&&record(x.ballV)
