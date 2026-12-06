@@ -16,3 +16,17 @@
 @media (orientation:portrait){.islands-viewport{width:100dvh;height:100dvw;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg)}}
 
 .islands-root.islands-menu-open{touch-action:auto}.islands-map-content{overscroll-behavior:contain}.islands-hud{gap:clamp(4px,1.4vmin,12px)}
+/* Disable Android WebView selection/callout on the entire game surface. */
+.islands-root,.islands-root *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none}
+.islands-root button{touch-action:none;outline-offset:3px}
+.islands-controls{bottom:calc(3% + env(safe-area-inset-bottom,0px));left:3%;right:3%;align-items:flex-end}
+.islands-controls>div{gap:9px;touch-action:none}
+.islands-controls button{width:clamp(64px,19vmin,104px);height:clamp(64px,19vmin,104px);border:2px solid #fff9;background:#152d51bd;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:3px;box-shadow:0 4px 12px #112c4b66;touch-action:none}
+.islands-controls button small{font-size:10px;font-weight:600;white-space:nowrap}
+.islands-controls .islands-action-jump{background:#1b756fc9;border-color:#b0ffdc;transform:scale(1.13);transform-origin:bottom right}
+.islands-controls .islands-action-skill{background:#4b3489c9;border-color:#e4d3ff}
+.islands-controls .islands-dpad{gap:4px;padding:4px;border-radius:48px;background:#1a335c66;pointer-events:auto}
+.islands-controls .islands-dpad button{border-radius:34px;border-width:1px}
+.islands-controls .islands-dpad[data-held="left"] button:first-child,.islands-controls .islands-dpad[data-held="right"] button:last-child,.islands-controls button[data-held="true"]{background:#ffb94e;border-color:white;color:#1c2340}
+.islands-controls .islands-action-jump[data-held="true"]{transform:scale(1.05)}
+.islands-hud button{min-width:36px;min-height:34px}
