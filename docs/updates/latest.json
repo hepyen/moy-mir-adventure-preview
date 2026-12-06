@@ -1,12 +1,12 @@
 {
-  "version": "5.9.2",
-  "title": "Мой мир 5.9.2 · переработка островов",
+  "version": "5.9.3",
+  "title": "Мой мир 5.9.3 · большое приключение",
   "notes": [
-    "56 отдельно заданных маршрутов, ключи, механизмы, погони, арены, лифты, плоты, обваливающиеся мосты и разные атаки боссов.",
-    "Игровая крестовина слева, большая кнопка прыжка справа, способность по центру. Сохранение прогресса без сброса."
+    "Легенда семи островов: 161 игровой эпизод, расширенные маршруты, 12 тайных комнат, жители, новые противники и бонусные блоки.",
+    "Новые рисунки боссов, музыка миров, сохранение текущей партии, управление как на геймпаде."
   ],
-  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.9.2/MOY_MIR_5.9.2_OTA.zip",
-  "sha256": "4d19ab2f27ac9ba5ff418af9c60724e1c4c4897512f1253f7fde53abfa4aaa40",
+  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.9.3/MOY_MIR_5.9.3_OTA.zip",
+  "sha256": "a2d982e4cd1f5863558375f07fa1f85eeaca96b1bd8e83159d10d080cb39c885",
   "nativeBaseVersion": "3.3.0",
   "required": false,
   "apkUrl": "https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.4.8.html"
