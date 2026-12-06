@@ -1,3 +1,4 @@
+import {ACTS} from './islandActs'
 // Each row is an authored route, not a random terrain generator.
 // g grass, a/b/c ascending terraces, v low ground, . gap, o upper route,
 // j spring, m ferry, l lift, f fragile bridge, t timed spikes, s fixed spikes,
@@ -66,13 +67,22 @@ R('Последние стражи','Победи всех стражей, вк�
 R('Разрушение небесного моста','Волна догоняет, платформы исчезают.','chase','ggg z ff g u..g m..g p fff g lbc cb gg','collapse'),
 R('Небесный титан','Уклоняйся от атак. В конце каждого цикла ядро открывается.','boss','ggg uag p g o gg o ggggg','boss')
 ]
-export type Terrain='ground'|'ferry'|'lift'|'fragile'|'spike'|'spring'|'ice'|'water'|'belt'|'wind'|'gate'|'plate'
+export type IslandAct={x:number;name:string;scene:string}
+export type Terrain='ground'|'ferry'|'lift'|'fragile'|'spike'|'spring'|'ice'|'water'|'belt'|'wind'|'gate'|'plate'|'bonus'|'breakable'
 export type IslandPlatform={x:number;y:number;w:number;h:number;kind?:number;terrain?:Terrain;offset?:number;trigger?:number;spent?:boolean;group?:number}
-export type IslandEnemy={x:number;y:number;home:number;hp:number;max:number;phase:number;boss:boolean;kind:'walk'|'hop'|'turret'|'fly'|'boss';baseY:number;lastHit:number;mandatory?:boolean}
+export type IslandEnemy={x:number;y:number;home:number;hp:number;max:number;phase:number;boss:boolean;kind:'walk'|'hop'|'turret'|'fly'|'boss';baseY:number;lastHit:number;mandatory?:boolean;variant?:'charge'|'shell'|'plant'|'boulder';shell?:boolean;vx?:number;stun?:number}
 export type IslandCollect={x:number;y:number;kind:number;got:boolean}
+export type IslandNPC={x:number;y:number;name:string;message:string;seen:boolean;rescue:boolean}
 export function designLevel(level:number){
  const route=ROUTES[level-1],world=Math.floor((level-1)/8),platforms:IslandPlatform[]=[],enemies:IslandEnemy[]=[],items:IslandCollect[]=[],checkpoints:{x:number;y:number}[]=[],markers:{x:number;y:number;text:string}[]=[]
- const tiles=route.tiles,ground=(x:number,y=FLOOR,terrain:Terrain='ground')=>platforms.push({x,y,w:TILE,h:Math.max(52,540-y),terrain})
+ const n=(level-1)%8,acts=ACTS[world],first=acts[n*2],second=acts[n*2+1]
+ // Keep the original route as the centerpiece. Boss levels have an approach, then the original arena.
+ const original=route.tiles,part1=first.tiles,part2=second.tiles
+ const gate=original.lastIndexOf('d'),split=gate>=0?gate:Math.max(3,original.length-3)
+ const tiles=route.mission==='boss'?part1+original:part1+original.slice(0,split)+part2+original.slice(split)
+ const chapters:IslandAct[]=route.mission==='boss'?[{x:0,name:first.name,scene:first.scene},{x:part1.length*TILE,name:route.name,scene:route.scene}]:[{x:0,name:first.name,scene:first.scene},{x:part1.length*TILE,name:route.name,scene:route.scene},{x:(part1.length+split)*TILE,name:second.name,scene:second.scene}]
+ const npcs:IslandNPC[]=[]
+ const ground=(x:number,y=FLOOR,terrain:Terrain='ground')=>platforms.push({x,y,w:TILE,h:Math.max(52,540-y),terrain})
  const gemCandidates:{x:number;y:number}[]=[]
  const groundAt=(t:string)=>t==='a'?FLOOR-55:t==='b'?FLOOR-110:t==='c'?FLOOR-165:t==='v'||t==='i'?FLOOR+35:FLOOR
  let keys=0,switches=0
@@ -84,7 +94,7 @@ export function designLevel(level:number){
   if(t==='u'){ground(x);platforms.push({x:x+8,y:FLOOR-150,w:84,h:150,terrain:'wind'});gemCandidates.push({x:x+50,y:FLOOR-110});continue}
   ground(x,y,t==='n'?'ice':t==='i'?'water':t==='y'?'belt':'ground')
   if(i>=2&&i<tiles.length-1){items.push({x:x+50,y:y-36,kind:0,got:false});if(i%3===0)gemCandidates.push({x:x+50,y:y-50})}
-  if(t==='o'||t==='k'||t==='x'){platforms.push({x:x+2,y:y-100,w:96,h:18,terrain:'ground'});gemCandidates.push({x:x+50,y:y-145})}
+  if(t==='o'||t==='k'||t==='x'||t==='X'){platforms.push({x:x+2,y:y-100,w:96,h:18,terrain:'ground'});gemCandidates.push({x:x+50,y:y-145})}
   if(t==='j'){platforms.push({x:x+20,y:y-12,w:60,h:12,terrain:'spring'});markers.push({x:x+50,y:y-72,text:'↑'})}
   if(t==='l'){platforms.push({x:x+3,y:FLOOR-45,w:94,h:16,terrain:'lift',offset:i*.4});gemCandidates.push({x:x+50,y:FLOOR-150})}
   if(t==='t'||t==='s'){platforms.push({x:x+24,y:y-15,w:52,h:15,terrain:'spike',offset:t==='t'?i*.43:-1});if(t==='t')markers.push({x:x+50,y:y-95,text:'!'})}
@@ -92,14 +102,19 @@ export function designLevel(level:number){
   if(t==='q'){switches++;platforms.push({x:x+20,y:y-10,w:60,h:10,terrain:'plate',group:switches})}
   if(t==='d')platforms.push({x:x+42,y:y-180,w:24,h:180,terrain:'gate'})
   if(t==='p'){checkpoints.push({x:x+50,y});items.push({x:x+70,y:y-32,kind:2,got:false})}
-  if(t==='x')items.push({x:x+50,y:y-130,kind:4,got:false})
-  if('ehrw'.includes(t)){const kind=t==='e'?'walk':t==='h'?'hop':t==='r'?'turret':'fly';enemies.push({x:x+50,y:kind==='fly'?y-85:y,home:x+50,baseY:y,hp:kind==='turret'?2:1,max:kind==='turret'?2:1,phase:i*.7,boss:false,kind,lastHit:-10,mandatory:route.mission==='arena'})}
+  if(t==='x'||t==='X')items.push({x:x+50,y:y-130,kind:t==='X'?9:4,got:false})
+  if(t==='B'||t==='D')platforms.push({x:x+23,y:y-112,w:54,h:44,terrain:t==='B'?'bonus':'breakable',group:(i+world)%4})
+ if(t==='E'){for(let j=0;j<5;j++)items.push({x:x+8+j*21,y:y-47-Math.sin(j/4*Math.PI)*54,kind:0,got:false})}
+ if('MVHF'.includes(t))items.push({x:x+50,y:y-43,kind:{M:5,V:6,H:7,F:8}[t]!,got:false})
+ if(t==='N'||t==='L'){const names=['Луми','Коко','Зефир','Снежок','Киви','Искра','Астра'];npcs.push({x:x+55,y,name:names[world],message:t==='L'?'Спасибо, что нашёл меня!':'Впереди — '+(i<part1.length?route.name:second.name)+'. Следи за подсказками!',seen:false,rescue:t==='L'})}
+ if('CSPA'.includes(t)){const variant=t==='C'?'charge':t==='S'?'shell':t==='P'?'plant':'boulder';enemies.push({x:x+50,y,home:x+50,baseY:y,hp:variant==='shell'?2:1,max:variant==='shell'?2:1,phase:i*.7,boss:false,kind:'walk',variant,lastHit:-10,mandatory:false})}
+ if('ehrw'.includes(t)){const kind=t==='e'?'walk':t==='h'?'hop':t==='r'?'turret':'fly';enemies.push({x:x+50,y:kind==='fly'?y-85:y,home:x+50,baseY:y,hp:kind==='turret'?2:1,max:kind==='turret'?2:1,phase:i*.7,boss:false,kind,lastHit:-10,mandatory:route.mission==='arena'})}
  }
  const end=(tiles.length-1)*TILE+55
  if(route.mission==='boss'){const x=end-410;enemies.push({x,y:FLOOR,home:x,baseY:FLOOR,hp:4+world,max:4+world,phase:0,boss:true,kind:'boss',lastHit:-10})}
  // Gems are spread across the route, preferring higher and optional paths.
  for(const fraction of [.24,.53,.78]){const goal=end*fraction;const p=gemCandidates.filter(v=>!items.some(i=>i.kind===1&&Math.abs(i.x-v.x)<90)).sort((a,b)=>Math.abs(a.x-goal)-Math.abs(b.x-goal))[0];if(p)items.push({...p,kind:1,got:false});else {const p=platforms.filter(v=>v.h>50&&!items.some(i=>i.kind===1&&Math.abs(i.x-(v.x+v.w/2))<65)).sort((a,b)=>Math.abs(a.x+a.w/2-goal)-Math.abs(b.x+b.w/2-goal))[0];items.push({x:p?p.x+p.w/2:goal,y:p?p.y-55:FLOOR-60,kind:1,got:false})}}
- return {route,platforms,enemies,items,end,keys,switches,checkpoints,markers}
+ return {route,chapters,npcs,platforms,enemies,items,end,keys,switches,checkpoints,markers}
 }
 export function platformPose(p:IslandPlatform,t:number){
  const offset=p.offset||0

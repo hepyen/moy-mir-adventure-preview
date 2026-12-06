@@ -45,3 +45,9 @@
 .islands-controls .islands-dpad:before,.islands-controls .islands-dpad:after{content:"";position:absolute;left:34%;width:32%;height:28%;border-radius:8px;background:linear-gradient(#465e79,#293e58);box-shadow:inset 0 1px 0 #91a8c0;pointer-events:none}
 .islands-controls .islands-dpad:before{top:0}.islands-controls .islands-dpad:after{bottom:0}
 .islands-controls .islands-dpad button,.islands-pad-center{z-index:1}
+.islands-chapter{color:#d6ffdf;border-radius:6px;background:#326b64;padding:2px 6px}
+.islands-buffs{position:absolute;top:24%;left:2%;display:flex;flex-direction:column;gap:4px;pointer-events:none}
+.islands-buffs span{font-size:clamp(10px,2.7vmin,15px);font-weight:700;color:#fff4bf;background:#142b45c9;border:1px solid #fff4;border-radius:7px;padding:3px 7px}
+.islands-distance{position:absolute;top:10%;left:3%;right:3%;height:4px;background:#19345477;border-radius:4px;overflow:hidden;pointer-events:none}
+.islands-distance i{display:block;height:100%;background:linear-gradient(90deg,#7ce8c3,#ffe18b);border-radius:4px}
+.islands-map-actions{display:flex;gap:6px;flex-shrink:0}.islands-map-actions button{white-space:nowrap;font-size:clamp(10px,2.7vmin,15px)}.islands-map-actions button:first-child:not(:last-child){background:#286d69;color:#fff;border:1px solid #a4ead6}

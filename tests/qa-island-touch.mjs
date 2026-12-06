@@ -27,6 +27,7 @@ try{
   assert.equal(await d.locator('.islands-hud').getAttribute('data-audio'),'on')
   assert.equal(failed.length,0);assert.equal(errors.length,0,errors.join(';'))
   await d.getByRole('button',{name:'Пауза'}).tap();await d.getByRole('button',{name:'Продолжить ▶'}).tap();await p.waitForTimeout(100)
+  await d.getByRole('button',{name:'Пауза'}).tap();const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('moymir-islands-run-v2:qa-island')));assert(saved&&saved.game.x>100);await p.reload();await d.getByRole('button',{name:'Продолжить · 1'}).tap();await p.waitForTimeout(150);assert(Math.abs(await x()-saved.game.x)<15,'saved position resumes');
   console.log('PASS',size.width+'x'+size.height,'CDP multitouch hold, jump, independent release, slide reversal, stop, selection block, audio')
   await p.close()
  }
