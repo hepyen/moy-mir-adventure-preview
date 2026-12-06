@@ -1,12 +1,12 @@
 {
-  "version": "5.9.1",
-  "title": "Мой мир 5.9.1 · исправление управления и звука",
+  "version": "5.9.2",
+  "title": "Мой мир 5.9.2 · переработка островов",
   "notes": [
-    "Легенда семи островов: независимые касания, удобные кнопки, удержание движения и регулируемый прыжок.",
-    "Запрещено выделение и системное меню копирования. Добавлены локальная музыка и звуки, отдельный переключатель."
+    "56 отдельно заданных маршрутов, ключи, механизмы, погони, арены, лифты, плоты, обваливающиеся мосты и разные атаки боссов.",
+    "Игровая крестовина слева, большая кнопка прыжка справа, способность по центру. Сохранение прогресса без сброса."
   ],
-  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.9.1/MOY_MIR_5.9.1_OTA.zip",
-  "sha256": "f086d0099806573cf8247925f1307c3f7cb99fa24841fb6fef14178789b0d553",
+  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.9.2/MOY_MIR_5.9.2_OTA.zip",
+  "sha256": "4d19ab2f27ac9ba5ff418af9c60724e1c4c4897512f1253f7fde53abfa4aaa40",
   "nativeBaseVersion": "3.3.0",
   "required": false,
   "apkUrl": "https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.4.8.html"
