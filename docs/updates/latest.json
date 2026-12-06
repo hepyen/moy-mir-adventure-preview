@@ -1,12 +1,13 @@
 {
-  "version": "5.8.9",
-  "title": "Мой мир 5.8.9 · восстановление запуска",
+  "version": "5.9.0",
+  "title": "Мой мир 5.9.0 · Легенда семи островов",
   "notes": [
-    "Восстановление запуска и экран загрузки. При белом экране установите APK восстановления поверх приложения."
+    "Новая полноэкранная игра в разделе «Аркады»: 7 миров, 56 уровней, 6 новых героев.",
+    "Сохранение открытых уровней и звёзд. Монеты приложения пока не начисляются."
   ],
-  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.8.9/MOY_MIR_5.8.9_OTA.zip",
-  "sha256": "ac4d030499c94d97b6eb15395bb50d7b9a14be3444507579223fd5a5b71e52d9",
+  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.9.0/MOY_MIR_5.9.0_OTA.zip",
+  "sha256": "6420c20f8ac44eca554afeede511e4dc89cf11634210cb97c24945bb44815ca6",
   "nativeBaseVersion": "3.3.0",
-  "required": true,
+  "required": false,
   "apkUrl": "https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.4.8.html"
 }
