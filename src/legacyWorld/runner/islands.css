@@ -30,3 +30,18 @@
 .islands-controls .islands-dpad[data-held="left"] button:first-child,.islands-controls .islands-dpad[data-held="right"] button:last-child,.islands-controls button[data-held="true"]{background:#ffb94e;border-color:white;color:#1c2340}
 .islands-controls .islands-action-jump[data-held="true"]{transform:scale(1.05)}
 .islands-hud button{min-width:36px;min-height:34px}
+.islands-controls{left:3%;right:3%;bottom:calc(2% + env(safe-area-inset-bottom,0px));align-items:flex-end}
+.islands-controls .islands-dpad{position:relative;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;width:clamp(128px,36vmin,184px);height:clamp(92px,27vmin,135px);padding:0;background:#17283fbd;box-shadow:inset 0 0 0 2px #c5d8ed55,0 5px 14px #13263c66;border-radius:48%;gap:0;pointer-events:auto}
+.islands-controls .islands-dpad button{width:100%;height:64%;border:0;border-radius:12px;background:linear-gradient(#4c6581,#1e3049);box-shadow:inset 0 2px 0 #c4d2e570,0 3px 4px #0e1c32;font-size:clamp(23px,6vmin,35px)}
+.islands-pad-center{display:grid;place-items:center;align-self:stretch;margin:18% 0;background:linear-gradient(#445e78,#263c57);color:#99b2ce;font-size:14px;box-shadow:inset 0 1px 0 #91a8c0}
+.islands-controls .islands-center-action{position:absolute;left:50%;bottom:0;transform:translateX(-50%)}
+.islands-controls .islands-action-skill{width:clamp(54px,14vmin,76px);height:clamp(54px,14vmin,76px);background:radial-gradient(circle at 35% 20%,#b49bed,#583c96 60%,#302750);border:2px solid #e1d4ffb0;font-size:clamp(21px,5vmin,30px)}
+.islands-controls .islands-action-jump{width:clamp(76px,22vmin,112px);height:clamp(76px,22vmin,112px);transform:none;background:radial-gradient(circle at 35% 22%,#79e5b3,#178a71 60%,#105447);border:3px solid #c9f9e1aa;box-shadow:0 6px 0 #123d40,0 8px 15px #132c4566}
+.islands-controls .islands-action-jump[data-held="true"]{transform:translateY(3px);box-shadow:0 3px 0 #123d40}
+.islands-mission{font-size:.82em;color:#ffdd8a;max-width:24%;overflow:hidden;text-overflow:ellipsis}
+.islands-mission-notice{position:absolute;top:13%;left:50%;transform:translateX(-50%);max-width:76%;padding:5px 12px;border-radius:8px;background:#10273bd9;color:#fff4ce;font-size:clamp(11px,2.7vmin,17px);font-weight:700;text-align:center;pointer-events:none}
+.islands-route-hint{display:block;color:#bfeae8;font-size:10px;font-weight:500;line-height:1.2;margin-top:3px}
+.islands-map footer button{flex-shrink:0;min-width:106px}
+.islands-controls .islands-dpad:before,.islands-controls .islands-dpad:after{content:"";position:absolute;left:34%;width:32%;height:28%;border-radius:8px;background:linear-gradient(#465e79,#293e58);box-shadow:inset 0 1px 0 #91a8c0;pointer-events:none}
+.islands-controls .islands-dpad:before{top:0}.islands-controls .islands-dpad:after{bottom:0}
+.islands-controls .islands-dpad button,.islands-pad-center{z-index:1}
