@@ -12,6 +12,7 @@ import com.moymir.adventure.MainActivity;
 public final class PlayTimeAlarmReceiver extends BroadcastReceiver {
     static final String WARNING = "com.moymir.adventure.playtime.WARNING";
     static final String END = "com.moymir.adventure.playtime.END";
+    static final String CONFIRM = "com.moymir.adventure.playtime.CONFIRM";
     static final String STOP = "com.moymir.adventure.playtime.STOP";
     private static final int FLAGS = PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT;
     private static final String STORE = "miro_playtime_alarm_v1";
@@ -22,6 +23,10 @@ public final class PlayTimeAlarmReceiver extends BroadcastReceiver {
 
     private static AlarmManager manager(Context context) {
         return (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+    }
+
+    static boolean isCurrentSession(Context context,String session) {
+        return session != null && !session.isEmpty() && session.equals(prefs(context).getString("session",""));
     }
 
     static PendingIntent open(Context context) {
@@ -44,7 +49,7 @@ public final class PlayTimeAlarmReceiver extends BroadcastReceiver {
         context.stopService(new Intent(context, PlayTimeAlarmService.class));
     }
 
-    static boolean arm(Context context, String session, long warningAt, long endAt, String childName) {
+    static boolean arm(Context context, String session, long warningAt, long endAt, String childName, boolean penaltyEnabled) {
         long now = System.currentTimeMillis();
         if (session.isEmpty() || endAt <= now || !MiroAlarmScheduler.canSchedule(context)) return false;
         if (session.equals(prefs(context).getString("session", "")) &&
@@ -52,7 +57,7 @@ public final class PlayTimeAlarmReceiver extends BroadcastReceiver {
 
         clear(context);
         if (!prefs(context).edit().putString("session", session).putLong("endAt", endAt)
-            .putString("childName", childName).commit()) return false;
+            .putString("childName", childName).putBoolean("penaltyEnabled",penaltyEnabled).commit()) return false;
         try {
             PendingIntent show = open(context);
             manager(context).setAlarmClock(new AlarmManager.AlarmClockInfo(endAt, show),
@@ -76,6 +81,13 @@ public final class PlayTimeAlarmReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
         if (intent == null) return;
         String action = intent.getAction();
+        if (CONFIRM.equals(action)) {
+            String id=intent.getStringExtra("session");
+            if (isCurrentSession(context,id)||PlayTimeSignalEvents.isOpen(context,id)) PlayTimeSignalEvents.confirm(context,id);
+            context.stopService(new Intent(context,PlayTimeAlarmService.class));
+            PlayTimeAlarmService.removeNotice(context);
+            return;
+        }
         if (STOP.equals(action)) {
             context.stopService(new Intent(context, PlayTimeAlarmService.class));
             return;
@@ -89,8 +101,9 @@ public final class PlayTimeAlarmReceiver extends BroadcastReceiver {
         if (at <= 0 || now < at - 2000 || now > at + 90000) return;
         try {
             ContextCompat.startForegroundService(context, new Intent(context, PlayTimeAlarmService.class)
-                .putExtra("warning", WARNING.equals(action))
-                .putExtra("childName", state.getString("childName", "")));
+                .putExtra("warning", WARNING.equals(action)).putExtra("session",session)
+                .putExtra("childName", state.getString("childName", ""))
+                .putExtra("penaltyEnabled",state.getBoolean("penaltyEnabled",false)));
         } catch (RuntimeException e) {
             android.util.Log.w("PlayTimeAlarm", "Could not play alarm", e);
         }

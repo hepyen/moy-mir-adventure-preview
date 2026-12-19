@@ -66,6 +66,9 @@
             </intent-filter>
         </receiver>
 
+        <activity android:name=".alarm.PlayTimeAlarmActivity" android:exported="false"
+            android:launchMode="singleTop" android:showWhenLocked="true" android:turnScreenOn="true"
+            android:theme="@style/AppTheme.NoActionBar" />
         <receiver android:name=".alarm.PlayTimeAlarmReceiver" android:exported="false" />
         <service android:name=".alarm.PlayTimeAlarmService" android:exported="false"
             android:foregroundServiceType="mediaPlayback" />

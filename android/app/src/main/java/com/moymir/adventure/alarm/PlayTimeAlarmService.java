@@ -5,6 +5,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
+import android.content.Context;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
@@ -20,7 +21,7 @@ import java.util.Locale;
 import java.util.Set;
 
 public final class PlayTimeAlarmService extends Service {
-    private static final String CHANNEL = "miro_playtime_v1";
+    private static final String CHANNEL = "miro_playtime_v2";
     private static final int NOTICE = 7420;
     private static final long RING_MS = 14000;
     private static final AudioAttributes ALARM_AUDIO = new AudioAttributes.Builder()
@@ -28,6 +29,12 @@ public final class PlayTimeAlarmService extends Service {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private MediaPlayer tone;
     private TextToSpeech voice;
+    private boolean endAlarm;
+    private String sessionId;
+
+    static void removeNotice(Context context) {
+        ((NotificationManager)context.getSystemService(NOTIFICATION_SERVICE)).cancel(NOTICE);
+    }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent == null) {
@@ -36,7 +43,10 @@ public final class PlayTimeAlarmService extends Service {
         }
         releaseAudio();
         boolean warning = intent.getBooleanExtra("warning", false);
-        String message = warning ? "У тебя осталось пять минут." : "Игровое время закончилось.";
+        boolean penalty = intent.getBooleanExtra("penaltyEnabled",false);
+        String message = warning ? "У тебя осталось пять минут игрового времени. Пожалуйста, закончи игру вовремя." : "Игровое время закончилось. Подтверди: «Я закончил».";
+        String session= intent.getStringExtra("session");
+        sessionId=session; endAlarm=!warning;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(CHANNEL, "Миро · Игровое время",
                 NotificationManager.IMPORTANCE_HIGH);
@@ -46,12 +56,25 @@ public final class PlayTimeAlarmService extends Service {
         PendingIntent dismiss = PendingIntent.getBroadcast(this, 7424,
             new Intent(this, PlayTimeAlarmReceiver.class).setAction(PlayTimeAlarmReceiver.STOP),
             PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        startForeground(NOTICE, new NotificationCompat.Builder(this, CHANNEL)
+        PendingIntent alarmScreen=PendingIntent.getActivity(this, warning ? 7425 : 7426,
+            new Intent(this,PlayTimeAlarmActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra("warning",warning).putExtra("session",session).putExtra("childName",intent.getStringExtra("childName")).putExtra("penaltyEnabled",penalty),
+            PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        NotificationCompat.Builder notice=new NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.mipmap.ic_launcher).setContentTitle("Миро · Игровое время")
-            .setContentText(message).setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setSilent(true).setOngoing(true)
-            .setContentIntent(PlayTimeAlarmReceiver.open(this))
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Выключить сигнал", dismiss).build());
+            .setContentText(message).setStyle(new NotificationCompat.BigTextStyle().bigText(message))
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setOngoing(warning)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setContentIntent(alarmScreen).setFullScreenIntent(alarmScreen,true);
+        if(warning) notice.addAction(android.R.drawable.ic_menu_close_clear_cancel,"Выключить звук",dismiss);
+        else {
+            PendingIntent confirm=PendingIntent.getBroadcast(this,7427,
+                new Intent(this,PlayTimeAlarmReceiver.class).setAction(PlayTimeAlarmReceiver.CONFIRM).putExtra("session",session),
+                PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+            notice.addAction(android.R.drawable.checkbox_on_background,"Я закончил",confirm);
+        }
+        startForeground(NOTICE,notice.build());
 
         String ringtone = MiroAlarmScheduler.prefs(this).getString("tone", "sunrise");
         int raw = "robot".equals(ringtone) ? R.raw.miro_alarm_robot :
@@ -68,7 +91,7 @@ public final class PlayTimeAlarmService extends Service {
         }
         if (warning) {
             String name = intent.getStringExtra("childName");
-            String words = name == null || name.trim().isEmpty() ? message : name.trim() + ", у тебя осталось пять минут.";
+            String words = (name == null || name.trim().isEmpty() ? message : name.trim() + ", у тебя осталось пять минут игрового времени. Пожалуйста, закончи игру вовремя.") + (penalty ? " Если не отметишь окончание, будет штраф." : "");
             try {
                 voice = new TextToSpeech(this, status -> handler.post(() -> {
                     if (status != TextToSpeech.SUCCESS || voice == null) return;
@@ -99,7 +122,10 @@ public final class PlayTimeAlarmService extends Service {
                 android.util.Log.w("PlayTimeAlarm", "Speech service unavailable", e);
             }
         }
-        handler.postDelayed(() -> stopSelf(startId), RING_MS);
+        handler.postDelayed(() -> {
+            if(endAlarm && !PlayTimeSignalEvents.isConfirmed(this,sessionId)) stopForeground(STOP_FOREGROUND_DETACH);
+            stopSelf(startId);
+        }, RING_MS);
         return START_NOT_STICKY;
     }
 

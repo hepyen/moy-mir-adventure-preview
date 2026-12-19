@@ -25,7 +25,7 @@ public class MiroAlarmPlugin extends Plugin {
     private JSObject status(){
         android.content.SharedPreferences p=MiroAlarmScheduler.prefs(getContext());
         JSObject s=new JSObject();
-        s.put("featureVersion",4500);
+        s.put("featureVersion",4501);
         s.put("enabled",p.getBoolean("enabled",false));
         s.put("hour",p.getInt("hour",7));s.put("minute",p.getInt("minute",0));
         s.put("days",p.getInt("days",31));s.put("tone",p.getString("tone","sunrise"));
@@ -44,13 +44,38 @@ public class MiroAlarmPlugin extends Plugin {
         String name = call.getString("childName", "").trim();
         boolean armed = PlayTimeAlarmReceiver.arm(getContext(), session,
             call.getLong("warningAt", 0L), call.getLong("endAt", 0L),
-            name.substring(0, Math.min(name.length(), 80)));
+            name.substring(0, Math.min(name.length(), 80)),Boolean.TRUE.equals(call.getBoolean("penaltyEnabled",false)));
         JSObject out = new JSObject();
         out.put("armed", armed);
         call.resolve(out);
     }
     @PluginMethod public void cancelPlayTime(PluginCall call) {
         PlayTimeAlarmReceiver.cancel(getContext(), call.getString("session", ""));
+        call.resolve();
+    }
+    @PluginMethod public void playTimeEvents(PluginCall call) {
+        JSObject out=new JSObject();
+        out.put("events",PlayTimeSignalEvents.events(getContext()));
+        call.resolve(out);
+    }
+    @PluginMethod public void markPlayTimeEndShown(PluginCall call) {
+        String session=call.getString("session","");
+        if(PlayTimeAlarmReceiver.isCurrentSession(getContext(),session)) {
+            PlayTimeSignalEvents.shown(getContext(),session);
+        }
+        call.resolve();
+    }
+    @PluginMethod public void acknowledgePlayTime(PluginCall call) {
+        String session=call.getString("session","");
+        if (PlayTimeAlarmReceiver.isCurrentSession(getContext(),session) || PlayTimeSignalEvents.isOpen(getContext(),session)) {
+            PlayTimeSignalEvents.confirm(getContext(),session);
+            getContext().stopService(new Intent(getContext(),PlayTimeAlarmService.class));
+            PlayTimeAlarmService.removeNotice(getContext());
+        }
+        call.resolve();
+    }
+    @PluginMethod public void forgetPlayTimeEvent(PluginCall call) {
+        PlayTimeSignalEvents.forget(getContext(),call.getString("session",""));
         call.resolve();
     }
     @PluginMethod public void clearRemoteWake(PluginCall call){getContext().getSharedPreferences("remote_wake",0).edit().clear().apply();call.resolve();}
