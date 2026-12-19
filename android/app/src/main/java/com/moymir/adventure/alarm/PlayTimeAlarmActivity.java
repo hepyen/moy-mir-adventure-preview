@@ -34,7 +34,8 @@ public final class PlayTimeAlarmActivity extends Activity {
         boolean warning = intent.getBooleanExtra("warning", false);
         if (!PlayTimeAlarmReceiver.isCurrentSession(this, session) &&
             (warning || !PlayTimeSignalEvents.isOpen(this, session))) { finish(); return; }
-        if (!warning) PlayTimeSignalEvents.shown(this, session);
+        boolean waiting=PlayTimeAlarmReceiver.waitingForParent(this,session);
+        if (!warning&&!waiting) PlayTimeSignalEvents.shown(this, session);
         boolean penalty=intent.getBooleanExtra("penaltyEnabled",false);
         String name = intent.getStringExtra("childName");
         String prefix = name == null || name.trim().isEmpty() ? "" : name.trim() + ", ";
@@ -51,9 +52,9 @@ public final class PlayTimeAlarmActivity extends Activity {
         title.setGravity(Gravity.CENTER);
         content.addView(title);
         TextView message = new TextView(this);
-        message.setText(warning
+        message.setText(waiting?"Окончание отмечено. Ждём подтверждения родителя.":warning
             ? prefix + "у тебя осталось пять минут игрового времени. Пожалуйста, закончи игру вовремя."+
-                (penalty?" Если не отметишь окончание, будет штраф.":"")
+                (penalty?" Если не отметишь окончание, за каждую полную минуту вычитается 20 баллов, максимум 100. Если нужно больше времени, поговори с папой или закончи вовремя.":"")
             : prefix + "игровое время закончилось. Выключи игру и нажми «Я закончил»."+
                 (penalty?"\nКаждая полная минута без подтверждения: −20 баллов, не больше 100.":""));
         message.setTextSize(21);
@@ -62,12 +63,15 @@ public final class PlayTimeAlarmActivity extends Activity {
         message.setPadding(0,pad,0,pad);
         content.addView(message);
         Button confirm = new Button(this);
-        confirm.setText(warning ? "Понятно" : "Я закончил");
+        confirm.setText(warning||waiting ? "Понятно" : "Я закончил");
         confirm.setOnClickListener(v -> {
-            if (!warning) PlayTimeSignalEvents.confirm(this, session);
+            if (!warning&&!waiting) {
+                PlayTimeSignalEvents.confirm(this, session);
+                PlayTimeAlarmReceiver.markChildDone(this, session);
+            }
             stopService(new Intent(this,PlayTimeAlarmService.class));
             PlayTimeAlarmService.removeNotice(this);
-            if(!warning) startActivity(new Intent(this,MainActivity.class)
+            if(!warning&&!waiting) startActivity(new Intent(this,MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
             finish();
         });

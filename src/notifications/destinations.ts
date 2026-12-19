@@ -18,7 +18,7 @@ const reviewEvents:Partial<Record<string,ReviewKind>>={
  proposal_sent:'proposal',proposal_review:'proposal',
  reward_requested:'reward',reward_review:'reward',
  spiritual_requested:'spiritual',spiritual_review:'spiritual',
- playtime_requested:'playtime',playtime_review:'playtime',
+ playtime_requested:'playtime',playtime_review:'playtime',playtime_started:'playtime',
  meal_requested:'meal',meal_review:'meal',
 };
 const otherEvents:Partial<Record<string,Destination>>={

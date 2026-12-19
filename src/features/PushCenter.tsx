@@ -1,23 +1,34 @@
 import {useEffect,useState} from 'react';
-import {Capacitor} from '@capacitor/core';
+import {Capacitor,registerPlugin} from '@capacitor/core';
 import {PushNotifications} from '@capacitor/push-notifications';
 import type {PluginListenerHandle} from '@capacitor/core';
 import {supabase} from '../lib/supabase';
 import {playSound} from './sounds';
 import './system.css';
+const alarmBridge=registerPlugin<{getState():Promise<{firebaseReady?:boolean}>}>('MiroAlarm');
 export function PushCenter({userId}:{userId:string}){
  const [status,setStatus]=useState('');
  const [enabled,setEnabled]=useState(false);
  const [busy,setBusy]=useState(false);
  const [lastEvent,setLastEvent]=useState('');
  const [testing,setTesting]=useState(false);
- // The installed Android package is com.moymir.adventure, but the only available
- // google-services.json belongs to com.moymir.family. Calling register() with no
- // default FirebaseApp throws on Capacitor's native thread and kills the entire app.
- // Enable ONLY after Firebase config for the actual package is installed and verified.
- const firebaseConfigured=false;
+ const [firebaseConfigured,setFirebaseConfigured]=useState(false);
+ const [firebaseChecked,setFirebaseChecked]=useState(false);
+ useEffect(()=>{
+  let alive=true;
+  const check=async()=>{
+   try{
+    if(Capacitor.getPlatform()!=='android'||!Capacitor.isPluginAvailable('MiroAlarm'))return;
+    const state=await alarmBridge.getState();
+    if(alive)setFirebaseConfigured(state.firebaseReady===true);
+   }catch(e){console.warn('Firebase capability not available',e)}
+   finally{if(alive)setFirebaseChecked(true)}
+  };
+  void check();
+  return()=>{alive=false};
+ },[]);
  const native=Capacitor.isNativePlatform()&&Capacitor.isPluginAvailable('PushNotifications')&&firebaseConfigured;
- const pushNeedsConfiguration=Capacitor.isNativePlatform()&&!firebaseConfigured;
+ const pushNeedsConfiguration=Capacitor.isNativePlatform()&&firebaseChecked&&!firebaseConfigured;
  useEffect(()=>{
   if(!native)return;
   let active=true;

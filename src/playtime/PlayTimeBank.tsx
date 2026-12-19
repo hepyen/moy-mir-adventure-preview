@@ -11,7 +11,7 @@ import './PlayTimeBank.css';
 import {reviewAnchor} from '../notifications/destinations';
 import {PLAYSTATION_30_REWARD_ID,formatAccumulatedTime} from './PlayStationGift';
 type Cloud=ReturnType<typeof useFamilyCloud>;
-export type Session={id:string;minutes:number;status:'pending'|'approved'|'active'|'finished'|'rejected';requested_at:string;started_at:string|null;tv_controlled?:boolean;game:'Roblox'|'PlayStation';manual_debit:boolean;auto_start?:boolean;penalty_enabled?:boolean;child_done_at?:string|null;parent_done_at?:string|null;completion_late_points?:number};
+export type Session={id:string;minutes:number;status:'pending'|'approved'|'active'|'finished'|'rejected';requested_at:string;started_at:string|null;tv_controlled?:boolean;game:'Roblox'|'PlayStation';manual_debit:boolean;auto_start?:boolean;direct_start?:boolean;penalty_enabled?:boolean;child_done_at?:string|null;parent_done_at?:string|null;completion_late_points?:number};
 type Overview={balance:number;dailyLimit:number;todayUsed:number};
 const empty:Overview={balance:0,dailyLimit:30,todayUsed:0};
 const playNotices=[{id:32721},{id:32722}];
@@ -20,6 +20,7 @@ const hasNotices=()=>Capacitor.isNativePlatform()&&Capacitor.isPluginAvailable('
 const playAlarm=registerPlugin<{
  armPlayTime(options:{session:string;warningAt:number;endAt:number;childName:string;penaltyEnabled:boolean}):Promise<{armed:boolean}>;
  cancelPlayTime(options:{session:string}):Promise<void>;
+ getState():Promise<{exactAllowed:boolean;featureVersion:number}>;
  requestExactAlarm():Promise<unknown>;
  requestFullScreen():Promise<unknown>;
  requestNotifications():Promise<unknown>;
@@ -59,12 +60,13 @@ export function PlayTimeBank({cloud}:{cloud:Cloud}){
  const[alarmMissing,setAlarmMissing]=useState(false);
  const[game,setGame]=useState<'Roblox'|'PlayStation'>('Roblox'),[debit,setDebit]=useState(30);
  const debitOp=useRef<{key:string;id:string}|null>(null);
+ const startOp=useRef<{key:string;id:string}|null>(null);
  const reload=useCallback(async()=>{
   if(!supabase||!cloud.familyId||!cloud.childId)return;
   try{
    const [o,s]=await Promise.all([
     supabase.rpc('moymir_playtime_sync',{p_family:cloud.familyId,p_child:cloud.childId}),
-    supabase.from('moymir_playtime_sessions').select('id,minutes,status,requested_at,started_at,tv_controlled,game,manual_debit,auto_start,penalty_enabled,child_done_at,parent_done_at,completion_late_points').eq('family_id',cloud.familyId).eq('child_id',cloud.childId).order('requested_at',{ascending:false}).limit(12)
+    supabase.from('moymir_playtime_sessions').select('id,minutes,status,requested_at,started_at,tv_controlled,game,manual_debit,auto_start,direct_start,penalty_enabled,child_done_at,parent_done_at,completion_late_points').eq('family_id',cloud.familyId).eq('child_id',cloud.childId).order('requested_at',{ascending:false}).limit(12)
    ]);
    if(o.error)throw o.error;if(s.error)throw s.error;
    const next=o.data as Overview;
@@ -116,7 +118,7 @@ export function PlayTimeBank({cloud}:{cloud:Cloud}){
  async function rearm(){if(!active||!active.started_at||busy||!tvReady)return;if(!confirm('Запланировать выключение телевизора в конце текущего сеанса?'))return;setBusy(true);try{setTvStatus(await tv.armTimer({session:active.id,ip:tvStatus!.pairedIp,end:new Date(active.started_at).getTime()+active.minutes*60000}));setSuccess('ТВ-таймер запланирован.');setError('')}catch(e){setError((e as any)?.message||'Не удалось запланировать выключение.')}finally{setBusy(false)}}
  async function cancelTv(){if(!tvStatus||busy||!confirm('Отменить автоматическое выключение? Сеанс останется в копилке.'))return;setBusy(true);try{setTvStatus(await tv.cancelTimer({session:tvStatus.session}));setSuccess('Автоматическое выключение отменено.')}catch(e){setError((e as any)?.message||'Не удалось отменить таймер.')}finally{setBusy(false)}}
 
- useEffect(()=>{if(active&&remainingSeconds===0)void reload()},[active?.id,remainingSeconds,reload]);
+ useEffect(()=>{if(active&&!active.direct_start&&remainingSeconds===0)void reload()},[active?.id,active?.direct_start,remainingSeconds,reload]);
  const action=async(name:string,params:Record<string,unknown>,label:string)=>{
   if(busy||!navigator.onLine){if(!navigator.onLine)setError('Нужно подключиться к интернету, чтобы сохранить решение родителя');return}
   setBusy(true);setError('');setSuccess('');
@@ -147,8 +149,11 @@ export function PlayTimeBank({cloud}:{cloud:Cloud}){
    const at=Date.now();
    if(hasAlarm())await playAlarm.acknowledgePlayTime({session:s.id}).catch(console.warn);
    await cloud.rpc('moymir_playtime_child_done_v2',{p_id:s.id,p_shown_ms:at,p_confirmed_ms:at});
-   if(hasAlarm())await playAlarm.cancelPlayTime({session:s.id}).catch(console.warn);
-   await clearPlayNotices();await reload();setSuccess('Запрос на подтверждение отправлен родителю.');
+   if(!s.direct_start){
+    if(hasAlarm())await playAlarm.cancelPlayTime({session:s.id}).catch(console.warn);
+    await clearPlayNotices();
+   }
+   await reload();setSuccess('Запрос отправлен. Таймер ждёт подтверждения родителя.');
   }catch(e){setError((e as {message?:string})?.message||'Не удалось отправить подтверждение. Попробуй ещё раз.')}
   finally{setBusy(false)}
  }
@@ -161,6 +166,34 @@ export function PlayTimeBank({cloud}:{cloud:Cloud}){
   finally{setBusy(false)}
  }
  const gameSelect=<label className="playbank-game">Игра<select value={game} onChange={e=>setGame(e.target.value as 'Roblox'|'PlayStation')}><option>Roblox</option><option>PlayStation</option></select></label>;
+ async function playNow(){
+  if(busy||inProgress||!validRequestedMinutes(request,availableMinutes))return;
+  setBusy(true);setError('');setSuccess('');
+  try{
+   if(Capacitor.getPlatform()==='android'){
+    if(!hasAlarm())throw new Error('В настройках приложения установи обновление Android APK.');
+    const settings=await playAlarm.getState();
+    if(settings.featureVersion<4502)throw new Error('Для «Играть сейчас» установи обновление Android APK.');
+    if(!settings.exactAllowed){
+     await playAlarm.requestExactAlarm();
+     setError('Разреши точные будильники в Android и затем снова нажми «Играть сейчас». Минуты ещё не списаны.');
+     return;
+    }
+   }
+   const key=cloud.familyId+':'+game+':'+request;
+   if(startOp.current?.key!==key)startOp.current={key,id:crypto.randomUUID()};
+   const result=await cloud.rpc('moymir_playtime_start_now_v3',{p_id:startOp.current.id,p_family:cloud.familyId,p_minutes:request,p_game:game});
+   if(!result?.started_at)throw new Error('Сервер не подтвердил старт. Попробуй ещё раз.');
+   const started:Session={id:result.id,minutes:result.minutes,status:'active',requested_at:result.started_at,
+    started_at:result.started_at,game,manual_debit:false,auto_start:true,direct_start:true,penalty_enabled:result.penalty_enabled};
+   startOp.current=null;
+   setSessions(old=>[started,...old.filter(s=>s.id!==started.id)]);
+   const armed=await schedulePlayAlarm(started,cloud.childName);
+   setAlarmMissing(Capacitor.getPlatform()==='android'&&!armed);
+   await reload();setSuccess('Таймер запущен. Родителю отправлено уведомление.');
+  }catch(e){setError((e as {message?:string})?.message||'Не удалось начать игровое время.')}
+  finally{setBusy(false)}
+ }
  const start=async(s:Session)=>{
   if(busy)return;setBusy(true);setError('');setSuccess('');
   try{
@@ -186,7 +219,25 @@ export function PlayTimeBank({cloud}:{cloud:Cloud}){
    <button type="button" onClick={()=>void playAlarm.requestNotifications().catch(console.warn)}>Уведомления</button>
    <button type="button" onClick={()=>void playAlarm.requestFullScreen().catch(console.warn)}>Полноэкранный сигнал</button>
   </details>:null}
-  {active?<div className="playbank-active" role="timer"><small>🎮 СЕЙЧАС ИГРАЕМ</small><strong>{display(remainingSeconds)}</strong><span>Время до окончания одобренного сеанса</span>{active.tv_controlled?<small>ТВ-сеанс завершится по таймеру. Для досрочного окончания обратись к родителю.</small>:<button disabled={busy} onClick={()=>void (active.auto_start&&cloud.role==='child'?childDone(active):action('moymir_playtime_finish',{p_id:active.id},'Сеанс завершён'))}>{active.auto_start&&cloud.role==='child'?'Я закончил':'Завершить сеанс'}</button>}</div>:null}
+  {active&&<section className="playbank-active" role="timer" aria-label="Игровой таймер" id={reviewAnchor('playtime',active.id)} tabIndex={-1}>
+   <small>🎮 ИГРАЕМ СЕЙЧАС · {active.game}</small>
+   <strong>{display(remainingSeconds)}</strong>
+   <span>{remainingSeconds>0?'Осталось игрового времени':'Игровое время закончилось'}</span>
+   {active.direct_start&&remainingSeconds===0&&active.started_at&&!active.parent_done_at&&
+     <small>Прошло после сигнала: {display(Math.max(0,Math.floor((now-Date.parse(active.started_at)-active.minutes*60_000)/1000)))}</small>}
+   {active.child_done_at?<small>Ждём подтверждения родителя. После «Я закончил» штраф больше не растёт.</small>:
+     active.tv_controlled?<small>ТВ-сеанс завершится по таймеру.</small>:
+     cloud.role==='child'?<button disabled={busy} onClick={()=>void (active.auto_start?childDone(active):action('moymir_playtime_finish',{p_id:active.id},'Сеанс завершён'))}>Я закончил</button>:null}
+  </section>}
+  {cloud.role==='child'&&!inProgress&&<section className="playbank-start-now" aria-label="Играть сейчас">
+   <strong>▶ Играть сейчас</strong>
+   <p>Выбери время из своей копилки. Таймер начнётся сразу, родитель получит уведомление.</p>
+   {gameSelect}
+   <label>Сколько хочешь поиграть? <input type="number" inputMode="numeric" min={1} max={Math.max(1,availableMinutes)} step={1} value={request||''} onChange={e=>setRequest(Number(e.target.value))}/> мин</label>
+   <div className="playbank-options">{PLAY_PRESETS.map(m=><button key={m} type="button" disabled={m>availableMinutes} className={request===m?'selected':''} onClick={()=>setRequest(m)}>{durationLabel(m)}</button>)}</div>
+   <button className="playbank-start-action" disabled={busy||loading||!validRequestedMinutes(request,availableMinutes)} type="button" onClick={()=>void playNow()}>▶ Играть сейчас: {durationLabel(request)}</button>
+   <small>Можно потратить сегодня: {durationLabel(availableMinutes)}. Дневной предел устанавливает родитель.</small>
+  </section>}
   {cloud.role==='child'&&<div className="playbank-child playbank-purchase">
    <strong>🪙 Купить игровое время</strong><p>Доступно {availablePoints} баллов · 1 мин = 2 балла</p>
    <div className="playbank-options">{packages.map(m=><button key={m} type="button" disabled={m*2>availablePoints} className={purchase===m?'selected':''} onClick={()=>setPurchase(m)}>{m} мин · {m*2} баллов</button>)}</div>
@@ -194,13 +245,8 @@ export function PlayTimeBank({cloud}:{cloud:Cloud}){
    <small>Баллы списываются только после одобрения. Минуты добавляются в общую копилку.</small>
   </div>}
   {gamePurchases.length>0&&<div className="playbank-parent playbank-purchase"><strong>{cloud.role==='parent'?'Запросы на покупку минут':'Мои покупки минут'}</strong>{gamePurchases.slice().reverse().slice(0,12).map(r=><div key={r.id} className="playbank-approval" id={reviewAnchor('reward',r.id)}><strong>{cloud.rewards.find(x=>x.id===r.reward_id)?.gameMinutes} мин · {r.cost_snapshot} баллов</strong><p>{r.status==='pending'?'Ожидает решения':r.status==='approved'?'Одобрено · минуты начислены':'Отклонено · баллы сохранены'}</p>{cloud.role==='parent'&&r.status==='pending'&&<div><button disabled={busy} onClick={()=>void action('review_reward',{p_request:r.id,p_approve:true},'Покупка одобрена')}>Одобрить</button><button disabled={busy} onClick={()=>void action('review_reward',{p_request:r.id,p_approve:false},'Покупка отклонена')}>Заблокировать</button></div>}</div>)}</div>}
-  {cloud.role==='child'&&<div className="playbank-child">
-   {inProgress?.status==='pending'?<p>⏳ Запрос на {durationLabel(inProgress.minutes)} ({inProgress.game}) отправлен. Ждём решения родителя.</p>:inProgress?.status==='approved'?<><p>✅ Родитель разрешил {inProgress.minutes} минут ({inProgress.game}). Начни, когда готов.</p><button disabled={busy} onClick={()=>void start(inProgress)}>▶ Начать {inProgress.minutes} минут</button></>:inProgress?.status==='active'?<p>Время идёт. Таймер работает по времени сервера даже при закрытом приложении.</p>:<><p>Выбери игру и время. Без разрешения родителя начинать нельзя.</p>{gameSelect}<label>Сколько хочешь поиграть?
-   <input type="number" inputMode="numeric" min={1} max={Math.max(1,availableMinutes)} step={1} value={request||''} onChange={e=>setRequest(Number(e.target.value))}/> мин
-   </label><div className="playbank-options">{PLAY_PRESETS.map(m=><button key={m} type="button" disabled={m>availableMinutes} className={request===m?'selected':''} onClick={()=>setRequest(m)}>{durationLabel(m)}</button>)}</div>
-   <button disabled={busy||!validRequestedMinutes(request,availableMinutes)} onClick={()=>void action('moymir_playtime_request_v2',{p_family:cloud.familyId,p_minutes:request,p_game:game},`Запрос на ${durationLabel(request)} отправлен`)}>Попросить разрешение: {durationLabel(request)}</button>
-   <small>Сегодня можно запросить до {durationLabel(availableMinutes)} с учётом остатка и дневного предела.</small></>}
-  </div>}
+  {cloud.role==='child'&&inProgress?.status==='pending'&&<p>Запрос на {durationLabel(inProgress.minutes)} ({inProgress.game}) уже был отправлен. Ждём решения родителя.</p>}
+  {cloud.role==='child'&&inProgress?.status==='approved'&&<p>Разрешено {durationLabel(inProgress.minutes)}. <button disabled={busy} type="button" onClick={()=>void start(inProgress)}>Начать ранее одобренный сеанс</button></p>}
   {cloud.role==='parent'&&<div className="playbank-parent"><strong>👨‍👩‍👦 Управление родителя</strong><p>Обмен баллов на минуты происходит только после вашего одобрения. Подарок «30 минут PlayStation» из магазина остаётся отдельной наградой. Родитель может также начислять время вручную. Остаток не сгорает и не ограничен количеством накопленных часов.</p><div className="playbank-options">{[10,20,30,60].map(m=><button key={m} type="button" className={grant===m?'selected':''} onClick={()=>setGrant(m)}>+{m}</button>)}</div><button disabled={busy} onClick={()=>void action('moymir_playtime_grant',{p_family:cloud.familyId,p_child:cloud.childId,p_minutes:grant,p_note:'Награда от родителя'},`В копилку добавлено ${grant} минут`)}>Добавить {grant} минут в копилку</button>
    <div className="playbank-debit"><strong>Списать уже сыгранное время</strong><p>Укажи фактическое время игры, которое ещё не учтено. Списание отразится в истории и уменьшит остаток.</p>{gameSelect}<label>Минуты<input type="number" inputMode="numeric" min={1} max={Math.min(1440,overview.balance)} step={1} value={debit||''} onChange={e=>setDebit(Number(e.target.value))}/></label><div className="playbank-options">{[15,30,45,60,90,120].map(m=><button type="button" key={m} className={debit===m?'selected':''} onClick={()=>setDebit(m)}>{m} мин</button>)}</div><button className="playbank-debit-action" disabled={busy||loading||!Number.isInteger(debit)||debit<1||debit>Math.min(1440,overview.balance)||inProgress?.status==='approved'||inProgress?.status==='active'} onClick={()=>void deduct()}>Списать {debit||0} мин</button>{(inProgress?.status==='approved'||inProgress?.status==='active')&&<small>Текущий сеанс уже списан. Дождитесь окончания, чтобы не учесть его дважды.</small>}</div>
    <div className="playbank-limit"><label>Дневной предел<select value={limit} onChange={e=>setLimit(Number(e.target.value))}>{DAILY_PRESETS.map(m=><option key={m} value={m}>{durationLabel(m)}</option>)}</select></label><button disabled={busy||limit===overview.dailyLimit} onClick={()=>void action('moymir_playtime_set_limit',{p_family:cloud.familyId,p_child:cloud.childId,p_daily:limit},'Дневной предел изменён')}>Сохранить</button></div>
@@ -208,7 +254,7 @@ export function PlayTimeBank({cloud}:{cloud:Cloud}){
    {inProgress?.status==='pending'&&<div className="playbank-approval" id={reviewAnchor('playtime',inProgress.id)} tabIndex={-1}><strong>Запрос от Ильи: {durationLabel(inProgress.minutes)} · {inProgress.game}</strong><label>Разрешённое время<input aria-label="Разрешённое время" type="number" min={1} max={Math.max(1,availableMinutes)} step={1} value={reviewMinutes||''} onChange={e=>setReviewMinutes(Number(e.target.value))}/> мин</label><div><button disabled={busy||!reviewValid} onClick={()=>void approve(false)}>✓ Разрешить</button><button disabled={busy} onClick={()=>void action('moymir_playtime_review',{p_id:inProgress.id,p_approve:false},'Запрос отклонён')}>Отклонить</button></div><button className="tv-start" disabled={busy||!reviewValid||!tvReady} onClick={()=>void approve(true)}>📺 Разрешить и запустить ТВ-таймер</button>{!tvReady&&<small>Для ТВ-таймера нужен новый APK, подтверждённое сопряжение и разрешение точных будильников. Если таймер уже запущен, дождись окончания или отмени его.</small>}</div>}
    {inProgress?.status==='approved'&&<p>✅ Разрешено {inProgress.minutes} минут. Илья ещё не начал таймер.</p>}
   </div>}
-  {sessions.filter(s=>s.child_done_at&&!s.parent_done_at).map(s=><div key={s.id} className="playbank-approval" id={reviewAnchor('playtime',s.id)} tabIndex={-1}>
+  {sessions.filter(s=>s.child_done_at&&!s.parent_done_at).map(s=><div key={s.id} className="playbank-approval" id={active?.id===s.id?undefined:reviewAnchor('playtime',s.id)} tabIndex={-1}>
    <strong>{cloud.role==='parent'?'Игра закончена. Подтверди окончание.':'Ожидаем подтверждение родителя'}</strong>
    <span> {s.game} · {durationLabel(s.minutes)} · {s.completion_late_points?('К списанию после подтверждения: '+s.completion_late_points+' баллов'):'Без штрафа'}</span>
    {cloud.role==='parent'&&<button disabled={busy} onClick={()=>void parentDone(s)}>Подтверждаю, что игра закончена</button>}

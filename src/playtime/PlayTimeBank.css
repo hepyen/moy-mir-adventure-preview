@@ -12,3 +12,9 @@
 .playtime-finish-dialog p{max-width:38ch;margin:0;font-size:clamp(16px,4vw,23px)}
 .playtime-finish-dialog button{padding:14px 28px;border:0;border-radius:12px;background:#aaf1cb;color:#102332;font-weight:800;font-size:20px}
 .playtime-flow-info{position:fixed;bottom:15%;left:10%;right:10%;z-index:1900;padding:12px;border-radius:12px;background:#111e33;color:white;display:flex;gap:8px;align-items:center}
+.playbank-start-now{display:grid;gap:12px;padding:16px;border:2px solid #67b9a2;border-radius:16px;background:#dff7ed;color:#173b34;margin:12px 0}
+.playbank-start-now strong{font-size:1.35rem}
+.playbank-start-now p{margin:0}
+.playbank-start-now input{width:7ch}
+.playbank-start-now .playbank-start-action{background:#187960;color:white;font-size:1.1rem;font-weight:800;padding:12px}
+.playbank-start-now .playbank-start-action:disabled{opacity:.55}

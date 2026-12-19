@@ -29,6 +29,13 @@ public final class PlayTimeAlarmReceiver extends BroadcastReceiver {
         return session != null && !session.isEmpty() && session.equals(prefs(context).getString("session",""));
     }
 
+    static void markChildDone(Context context,String session) {
+        if(isCurrentSession(context,session))prefs(context).edit().putBoolean("child_done",true).commit();
+    }
+    static boolean waitingForParent(Context context,String session) {
+        return isCurrentSession(context,session)&&prefs(context).getBoolean("child_done",false);
+    }
+
     static PendingIntent open(Context context) {
         return PendingIntent.getActivity(context, 7421,
             new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP),
@@ -83,7 +90,10 @@ public final class PlayTimeAlarmReceiver extends BroadcastReceiver {
         String action = intent.getAction();
         if (CONFIRM.equals(action)) {
             String id=intent.getStringExtra("session");
-            if (isCurrentSession(context,id)||PlayTimeSignalEvents.isOpen(context,id)) PlayTimeSignalEvents.confirm(context,id);
+            if (isCurrentSession(context,id)||PlayTimeSignalEvents.isOpen(context,id)) {
+                PlayTimeSignalEvents.confirm(context,id);
+                markChildDone(context,id);
+            }
             context.stopService(new Intent(context,PlayTimeAlarmService.class));
             PlayTimeAlarmService.removeNotice(context);
             return;

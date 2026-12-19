@@ -10,6 +10,7 @@ import {useIslandStory} from '../../legacyWorld/useIslandStory';
 import {IslandStory} from '../../legacyWorld/IslandStory';
 import {PlayTimeBank} from '../../playtime/PlayTimeBank';
 import {PlayTimeFlow} from '../../playtime/PlayTimeFlow';
+import {PlayTimeStartNotice} from '../../playtime/PlayTimeStartNotice';
 import {MiroAlarmPanel,syncMiroAlarmLessons} from '../../alarm/MiroAlarm';
 import {useAppTheme,AppThemeSwitch} from '../../theme/useAppTheme';
 import {updateMiroDayContext} from '../../day/miroContext';
@@ -423,7 +424,7 @@ export const GeneratedComponent = () => {
   return <main className={"mw-root mw-theme-"+theme.resolved} data-app-theme={theme.resolved} data-app-theme-choice={theme.selection}>
  <div className={"mw-phone"+(tab==="world"?"":" mw-compact-header")}>
  <div className="mw-top">
- <div className="mw-identity"><div className="mw-logo">✦</div><div><strong>МОЙ МИР <span className="mw-beta">5.9.5</span></strong><span>Остров приключений</span></div></div>
+ <div className="mw-identity"><div className="mw-logo">✦</div><div><strong>МОЙ МИР <span className="mw-beta">5.9.6</span></strong><span>Остров приключений</span></div></div>
  <div className="mw-head-stats"><button className="mw-star-counter" onClick={() => {setSectionFor('world','progress');setTab('world')}}>⭐ {actualXp}</button><button className="mw-coin" onClick={() => {setSectionFor('shop','catalog');setTab('shop')}}>🪙 <b>{actualCoins}</b></button><button aria-label="Открыть настройки" onClick={()=>goSettings('general')}>⚙️</button></div>
  </div>
  <div className="mw-hero-profile"><div className="mw-profile-avatar"><img src={import.meta.env.BASE_URL+'brand/icon.png'} alt="Миро EV"/></div><div><strong>Миро EV</strong><small>👦 {connected?cloud.childName:'Илья'} · ⭐ {actualXp} звёзд</small><span>🌍 Мой Мир · уровень {Math.max(1,Math.floor(actualXp/100)+1)}</span></div></div>
@@ -473,6 +474,8 @@ export const GeneratedComponent = () => {
  {tab === 'health' && <Suspense fallback={<div className="mw-panel">Загружаем раздел здоровья…</div>}><HealthHub openKitchen={destination?.kitchen?destination:undefined} onMealDecision={cloud.refresh} themeMode={theme.selection} themeResolved={theme.resolved} onThemeChange={theme.setTheme} onOpenSettings={()=>goSettings('alarm')} parent={shownParent} childId={cloud.childId||'local-ilya'} familyId={connected?cloud.familyId:undefined}/></Suspense>}
  {tab === 'school' && (connected?<Suspense fallback={<div className="mw-panel">Загружаем учебные материалы…</div>}><SchoolHub cloud={cloud} school={school} reminders={reminders} onAskMiro={askMiro} section={section}/></Suspense>:<CloudSignIn cloud={cloud}/>)}
  {connected&&<PlayTimeFlow cloud={cloud}/>}
+ {connected&&cloud.role==='parent'&&cloud.session&&<PlayTimeStartNotice familyId={cloud.familyId} userId={cloud.session.user.id}
+   onOpen={id=>openDestination({tab:'shop',fallback:'review-playtime',anchor:'review-playtime-'+id})}/>}
  {tab === 'shop' && (connected?<>{section==='time'?<PlayTimeBank cloud={cloud}/>:<CloudShop cloud={cloud} section={section}/>}</>:<CloudSignIn cloud={cloud}/>)}
  {tab === 'spiritual' && (connected?<>{section==='text'?<DailyTextReader cloud={cloud} onAskMiro={askMiro} onSchoolSettings={()=>goSettings('school')}/>:<CloudSpiritual cloud={cloud} section={section} onBibleJourney={()=>setSectionFor('spiritual','bible')} onDailyText={()=>setSectionFor('spiritual','text')}/>}</>:<CloudSignIn cloud={cloud}/>)}
  {tab === 'family' && (connected&&cloud.session?<>{section==='overview'&&<section className="mw-family-overview" aria-label="Обзор семьи"><header><div className="mw-eyebrow">СЕМЕЙНЫЙ ЦЕНТР</div><h1>Семья ❤️</h1><p>Выбери нужный раздел. Все функции доступны и здесь, и в верхнем меню.</p></header>{sectionItems.family.filter(x=>x.id!=='overview').map(item=><button className="mw-family-link" key={item.id} onClick={()=>setSectionFor('family',item.id)}><span aria-hidden="true">{item.icon}</span><span><strong>{item.label}</strong><small>{({chat:'Сообщения и связь с близкими',calendar:'События, планы и семейная статистика',location:'Последняя отправленная позиция на карте',safety:'Правила использования телефона и помощь',tools:'Диагностика, журнал и настройки защиты'} as Record<string,string>)[item.id]}</small></span><b aria-hidden="true">›</b></button>)}</section>}{section==='safety'&&<><FamilySafety key={"FamilySafety:"+cloud.session.user.id} cloud={cloud}/></>}{section==='calendar'&&<FamilyManagement key={"FamilyManagement:"+cloud.session.user.id} cloud={cloud} onGo={next=>{setSectionFor(next,sectionDefaults[next]);setTab(next)}}/>}{section==='chat'&&<><Suspense fallback={<div className="mw-panel">Загружаем семейный чат…</div>}><FamilyChat familyId={cloud.familyId} userId={cloud.session.user.id}/></Suspense></>}</>:<CloudSignIn cloud={cloud}/>)}

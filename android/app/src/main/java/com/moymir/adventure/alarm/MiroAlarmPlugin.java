@@ -25,7 +25,8 @@ public class MiroAlarmPlugin extends Plugin {
     private JSObject status(){
         android.content.SharedPreferences p=MiroAlarmScheduler.prefs(getContext());
         JSObject s=new JSObject();
-        s.put("featureVersion",4501);
+        s.put("featureVersion",4502);
+        s.put("firebaseReady",!com.google.firebase.FirebaseApp.getApps(getContext()).isEmpty());
         s.put("enabled",p.getBoolean("enabled",false));
         s.put("hour",p.getInt("hour",7));s.put("minute",p.getInt("minute",0));
         s.put("days",p.getInt("days",31));s.put("tone",p.getString("tone","sunrise"));
@@ -58,6 +59,10 @@ public class MiroAlarmPlugin extends Plugin {
         out.put("events",PlayTimeSignalEvents.events(getContext()));
         call.resolve(out);
     }
+    @PluginMethod public void markPlayTimePending(PluginCall call) {
+        PlayTimeAlarmReceiver.markChildDone(getContext(),call.getString("session",""));
+        call.resolve();
+    }
     @PluginMethod public void markPlayTimeEndShown(PluginCall call) {
         String session=call.getString("session","");
         if(PlayTimeAlarmReceiver.isCurrentSession(getContext(),session)) {
@@ -69,6 +74,7 @@ public class MiroAlarmPlugin extends Plugin {
         String session=call.getString("session","");
         if (PlayTimeAlarmReceiver.isCurrentSession(getContext(),session) || PlayTimeSignalEvents.isOpen(getContext(),session)) {
             PlayTimeSignalEvents.confirm(getContext(),session);
+            PlayTimeAlarmReceiver.markChildDone(getContext(),session);
             getContext().stopService(new Intent(getContext(),PlayTimeAlarmService.class));
             PlayTimeAlarmService.removeNotice(getContext());
         }

@@ -46,6 +46,8 @@ public final class PlayTimeAlarmService extends Service {
         boolean penalty = intent.getBooleanExtra("penaltyEnabled",false);
         String message = warning ? "У тебя осталось пять минут игрового времени. Пожалуйста, закончи игру вовремя." : "Игровое время закончилось. Подтверди: «Я закончил».";
         String session= intent.getStringExtra("session");
+        boolean waiting=PlayTimeAlarmReceiver.waitingForParent(this,session);
+        if(waiting)message="Окончание отмечено. Ждём подтверждения родителя.";
         sessionId=session; endAlarm=!warning;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(CHANNEL, "Миро · Игровое время",
@@ -58,7 +60,7 @@ public final class PlayTimeAlarmService extends Service {
             PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         PendingIntent alarmScreen=PendingIntent.getActivity(this, warning ? 7425 : 7426,
             new Intent(this,PlayTimeAlarmActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                .putExtra("warning",warning).putExtra("session",session).putExtra("childName",intent.getStringExtra("childName")).putExtra("penaltyEnabled",penalty),
+                .putExtra("warning",warning).putExtra("session",session).putExtra("childName",intent.getStringExtra("childName")).putExtra("penaltyEnabled",penalty&&!waiting),
             PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         NotificationCompat.Builder notice=new NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.mipmap.ic_launcher).setContentTitle("Миро · Игровое время")
@@ -67,7 +69,7 @@ public final class PlayTimeAlarmService extends Service {
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setOngoing(warning)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(alarmScreen).setFullScreenIntent(alarmScreen,true);
-        if(warning) notice.addAction(android.R.drawable.ic_menu_close_clear_cancel,"Выключить звук",dismiss);
+        if(warning||waiting) notice.addAction(android.R.drawable.ic_menu_close_clear_cancel,"Выключить звук",dismiss);
         else {
             PendingIntent confirm=PendingIntent.getBroadcast(this,7427,
                 new Intent(this,PlayTimeAlarmReceiver.class).setAction(PlayTimeAlarmReceiver.CONFIRM).putExtra("session",session),
@@ -89,9 +91,10 @@ public final class PlayTimeAlarmService extends Service {
         } catch (RuntimeException e) {
             android.util.Log.w("PlayTimeAlarm", "Cannot start game timer melody", e);
         }
-        if (warning) {
+        if (warning&&!waiting) {
             String name = intent.getStringExtra("childName");
-            String words = (name == null || name.trim().isEmpty() ? message : name.trim() + ", у тебя осталось пять минут игрового времени. Пожалуйста, закончи игру вовремя.") + (penalty ? " Если не отметишь окончание, будет штраф." : "");
+            String first = name == null || name.trim().isEmpty() ? "Осталось пять минут игрового времени." : name.trim() + ", у тебя осталось пять минут.";
+            String words = first + (penalty ? " За минуту просрочки минус двадцать баллов. Попроси папу продлить время или закончи вовремя." : " Пожалуйста, закончи игру вовремя.");
             try {
                 voice = new TextToSpeech(this, status -> handler.post(() -> {
                     if (status != TextToSpeech.SUCCESS || voice == null) return;

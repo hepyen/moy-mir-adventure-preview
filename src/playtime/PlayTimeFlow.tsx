@@ -10,6 +10,8 @@ const native=registerPlugin<{
  playTimeEvents():Promise<{events:AlarmEvent[]}>;
  markPlayTimeEndShown(p:{session:string}):Promise<void>;
  acknowledgePlayTime(p:{session:string}):Promise<void>;
+ cancelPlayTime(p:{session:string}):Promise<void>;
+ markPlayTimePending(p:{session:string}):Promise<void>;
  forgetPlayTimeEvent(p:{session:string}):Promise<void>;
 }>('MiroAlarm');
 type Cloud=ReturnType<typeof useFamilyCloud>;
@@ -32,7 +34,7 @@ export function PlayTimeFlow({cloud}:{cloud:Cloud}){
    running=true;
    try{
     const rows=await supabase!.from('moymir_playtime_sessions')
-      .select('id,minutes,status,requested_at,started_at,tv_controlled,game,manual_debit,auto_start,penalty_enabled')
+      .select('id,minutes,status,requested_at,started_at,tv_controlled,game,manual_debit,auto_start,direct_start,penalty_enabled,child_done_at,parent_done_at')
       .eq('family_id',cloud.familyId).eq('child_id',cloud.childId)
       .in('status',['active','finished']).order('requested_at',{ascending:false}).limit(8);
     if(rows.error||disposed)return;
@@ -49,7 +51,16 @@ export function PlayTimeFlow({cloud}:{cloud:Cloud}){
      }
     }
     const tracked=current.current;
-    if(tracked&&Date.now()>=tracked.deadline&&Date.now()<tracked.deadline+60_000){
+    const updated=tracked&&timeline.find(s=>s.id===tracked.session.id);
+    if(tracked&&updated?.parent_done_at){
+     await native.cancelPlayTime({session:tracked.session.id});
+     await native.forgetPlayTimeEvent({session:tracked.session.id});
+     current.current=null;
+     if(!disposed)setEnd(null);
+    }else if(tracked&&updated?.direct_start&&updated.child_done_at){
+     await native.markPlayTimePending({session:tracked.session.id});
+     if(!disposed)setWarningDismissed(tracked.session.id);
+    }else if(tracked&&Date.now()>=tracked.deadline&&Date.now()<tracked.deadline+60_000){
      await native.markPlayTimeEndShown({session:tracked.session.id});
      current.current=null;
     }else if(tracked&&timeline.some(s=>s.id===tracked.session.id&&s.status==='finished')&&Date.now()<tracked.deadline){
@@ -59,6 +70,7 @@ export function PlayTimeFlow({cloud}:{cloud:Cloud}){
     for(const ev of events){
      const ownerSession=timeline.find(s=>s.id===ev.session&&s.auto_start&&!s.tv_controlled);
      if(!ownerSession)continue;
+     if(ownerSession.parent_done_at){await native.forgetPlayTimeEvent({session:ev.session});if(!disposed)setEnd(null);continue;}
      if(!ev.confirmedAt){if(!disposed)setEnd({...ev,penaltyEnabled:ownerSession.penalty_enabled});continue;}
      if(settling.current)continue;
      if(!disposed)setEnd(null);
@@ -88,7 +100,7 @@ export function PlayTimeFlow({cloud}:{cloud:Cloud}){
   return <div className="playtime-finish-dialog" role="alertdialog" aria-modal="true" aria-label="Осталось пять минут">
    <strong>Осталось пять минут</strong>
    <p>{cloud.childName}, у тебя осталось пять минут игрового времени. Пожалуйста, закончи игру вовремя.</p>
-   {warning.session.penalty_enabled?<p>Если не отметишь окончание, будет штраф.</p>:null}
+   {warning.session.penalty_enabled?<p>Если не отметишь окончание, за каждую полную минуту ожидания вычитается 20 баллов, максимум 100. Если нужно больше времени, поговори с папой или закончи вовремя.</p>:null}
    <button type="button" onClick={()=>setWarningDismissed(warning.session.id)}>Понятно</button>
   </div>;
  }
