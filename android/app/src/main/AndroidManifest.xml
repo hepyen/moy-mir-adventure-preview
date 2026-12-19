@@ -11,6 +11,12 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -59,6 +65,10 @@
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
+
+        <receiver android:name=".alarm.PlayTimeAlarmReceiver" android:exported="false" />
+        <service android:name=".alarm.PlayTimeAlarmService" android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <receiver android:name=".tv.FamilyTvTimerReceiver" android:exported="false" />
 

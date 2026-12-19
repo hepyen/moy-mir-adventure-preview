@@ -25,7 +25,7 @@ public class MiroAlarmPlugin extends Plugin {
     private JSObject status(){
         android.content.SharedPreferences p=MiroAlarmScheduler.prefs(getContext());
         JSObject s=new JSObject();
-        s.put("featureVersion",4470);
+        s.put("featureVersion",4500);
         s.put("enabled",p.getBoolean("enabled",false));
         s.put("hour",p.getInt("hour",7));s.put("minute",p.getInt("minute",0));
         s.put("days",p.getInt("days",31));s.put("tone",p.getString("tone","sunrise"));
@@ -38,6 +38,20 @@ public class MiroAlarmPlugin extends Plugin {
         NotificationManager manager=(NotificationManager)getContext().getSystemService(android.content.Context.NOTIFICATION_SERVICE);
         s.put("fullScreenAllowed",Build.VERSION.SDK_INT<34||manager.canUseFullScreenIntent());
         return s;
+    }
+    @PluginMethod public void armPlayTime(PluginCall call) {
+        String session = call.getString("session", "");
+        String name = call.getString("childName", "").trim();
+        boolean armed = PlayTimeAlarmReceiver.arm(getContext(), session,
+            call.getLong("warningAt", 0L), call.getLong("endAt", 0L),
+            name.substring(0, Math.min(name.length(), 80)));
+        JSObject out = new JSObject();
+        out.put("armed", armed);
+        call.resolve(out);
+    }
+    @PluginMethod public void cancelPlayTime(PluginCall call) {
+        PlayTimeAlarmReceiver.cancel(getContext(), call.getString("session", ""));
+        call.resolve();
     }
     @PluginMethod public void clearRemoteWake(PluginCall call){getContext().getSharedPreferences("remote_wake",0).edit().clear().apply();call.resolve();}
     @PluginMethod public void registerRemoteWake(PluginCall call){

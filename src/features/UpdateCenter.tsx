@@ -5,10 +5,11 @@ import {Browser} from '@capacitor/browser';
 import {LocalNotifications} from '@capacitor/local-notifications';
 import {playSound} from './sounds';
 import './system.css';
-const APP_VERSION='5.9.3';
-const ALARM_NATIVE_FEATURE=4470;
+const APP_VERSION='5.9.4';
+const ALARM_NATIVE_FEATURE=4500;
 const alarmNative=registerPlugin<{getState():Promise<{featureVersion?:number}>}>('MiroAlarm');
 const BASE_VERSION='3.3.0';
+const ALARM_APK='https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.5.0.html';
 const MANIFEST='https://hepyen.github.io/moy-mir-adventure-preview/updates/latest.json';
 type Manifest={version:string;title:string;notes:string[];url:string;sha256:string;nativeBaseVersion:string;required?:boolean;apkUrl?:string};
 function newer(a:string,b:string){const x=a.split('.').map(Number),y=b.split('.').map(Number);return x.some((n,i)=>n>y[i]&&x.slice(0,i).every((v,j)=>v===y[j]))}
@@ -86,12 +87,12 @@ export function UpdateCenter(){
   <div><strong>{available?'🚀 '+available.title:'🔄 Обновления приложения'}</strong>
   <p>{available?available.notes.join(' · '):'Версия '+APP_VERSION+' · Обновления без переустановки APK'}</p>
   {percent!==null&&installing&&<p>Загрузка {percent}%…</p>}
-  {nativeUpgradeNeeded&&<p role="status">Для фонового будильника требуется обновить системный модуль Android. Обычное обновление внутри приложения заменяет только веб-часть.</p>}
+  {nativeUpgradeNeeded&&<p role="status">Для двух громких сигналов нужен новый Android-модуль. Нажми «Обновить Android APK» и подтверди обновление поверх текущей версии. Удалять приложение не нужно.</p>}
   {status&&<small role="status">{status}</small>}
   </div>
   <div className="mw-update-controls">
    {available?<button disabled={installing} onClick={()=>void install()}>{installing?'Устанавливаем…':isNative?'Обновить сейчас':'Открыть новую версию'}</button>:<button onClick={()=>void check(true)}>{checked?'Проверить':'Проверка…'}</button>}
-   {(nativeUpgradeNeeded||available?.apkUrl)&&<button type="button" onClick={()=>void Browser.open({url:available?.apkUrl||'https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.4.7.html'})}>Обновить Android APK</button>}
+   {(nativeUpgradeNeeded||available?.apkUrl)&&<button type="button" onClick={()=>void Browser.open({url:available?.apkUrl||ALARM_APK})}>Обновить Android APK</button>}
   </div>
  </section>;
 }
