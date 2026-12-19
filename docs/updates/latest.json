@@ -1,14 +1,14 @@
 {
-  "version": "5.9.5",
-  "title": "Мой мир 5.9.5 · Игровое время",
+  "version": "5.9.6",
+  "title": "Мой мир 5.9.6 · Играть сейчас",
   "notes": [
-    "Запрос до двух часов, если позволяют копилка и дневной предел. Таймер стартует после одобрения.",
-    "Два сигнала, отметка «Я закончил» и подтверждение родителя.",
-    "Выберите «Обновить Android APK» для полноэкранного будильника."
+    "В игровом времени появилось «Играть сейчас»: выбор из копилки, видимый отсчёт и уведомление родителю о запуске.",
+    "За пять минут Миро предупреждает. После «Я закончил» отсчёт закрывает родитель.",
+    "На обоих телефонах выберите «Обновить Android APK»."
   ],
-  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.9.5/MOY_MIR_5.9.5_OTA.zip",
-  "sha256": "5a0495e1b13fe46a3f32d776404687b7f77917847f1c5b8622ebccf1733ddb02",
+  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.9.6/MOY_MIR_5.9.6_OTA.zip",
+  "sha256": "41dbd587455aa7d69d1ce1164dddd03a554ba4fe36fdb0cf6c733731c543dc21",
   "nativeBaseVersion": "3.3.0",
   "required": false,
-  "apkUrl": "https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.5.1.html"
+  "apkUrl": "https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.5.2.html"
 }
