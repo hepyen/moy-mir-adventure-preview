@@ -1,13 +1,14 @@
 {
-  "version": "5.9.4",
-  "title": "Мой мир 5.9.4 · Игровой будильник",
+  "version": "5.9.5",
+  "title": "Мой мир 5.9.5 · Игровое время",
   "notes": [
-    "Два громких сигнала: за пять минут до конца игры и когда время закончилось.",
-    "Для будильника нажмите «Обновить Android APK» и подтвердите установку поверх старой версии. Удалять приложение не нужно."
+    "Запрос до двух часов, если позволяют копилка и дневной предел. Таймер стартует после одобрения.",
+    "Два сигнала, отметка «Я закончил» и подтверждение родителя.",
+    "Выберите «Обновить Android APK» для полноэкранного будильника."
   ],
-  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.9.4/MOY_MIR_5.9.4_OTA.zip",
-  "sha256": "fd3b971ac9e35176869737d522dce8ce02c36dff48ed4d840bfe84f06c98ef43",
+  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.9.5/MOY_MIR_5.9.5_OTA.zip",
+  "sha256": "5a0495e1b13fe46a3f32d776404687b7f77917847f1c5b8622ebccf1733ddb02",
   "nativeBaseVersion": "3.3.0",
   "required": false,
-  "apkUrl": "https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.5.0.html"
+  "apkUrl": "https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.5.1.html"
 }
