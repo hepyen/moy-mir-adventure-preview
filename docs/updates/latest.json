@@ -1,13 +1,13 @@
 {
-  "version": "5.9.3",
-  "title": "Мой мир 5.9.3 · большое приключение",
+  "version": "5.9.4",
+  "title": "Мой мир 5.9.4 · Игровой будильник",
   "notes": [
-    "Легенда семи островов: 161 игровой эпизод, расширенные маршруты, 12 тайных комнат, жители, новые противники и бонусные блоки.",
-    "Новые рисунки боссов, музыка миров, сохранение текущей партии, управление как на геймпаде."
+    "Два громких сигнала: за пять минут до конца игры и когда время закончилось.",
+    "Для будильника нажмите «Обновить Android APK» и подтвердите установку поверх старой версии. Удалять приложение не нужно."
   ],
-  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.9.3/MOY_MIR_5.9.3_OTA.zip",
-  "sha256": "a2d982e4cd1f5863558375f07fa1f85eeaca96b1bd8e83159d10d080cb39c885",
+  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.9.4/MOY_MIR_5.9.4_OTA.zip",
+  "sha256": "fd3b971ac9e35176869737d522dce8ce02c36dff48ed4d840bfe84f06c98ef43",
   "nativeBaseVersion": "3.3.0",
   "required": false,
-  "apkUrl": "https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.4.8.html"
+  "apkUrl": "https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.5.0.html"
 }
