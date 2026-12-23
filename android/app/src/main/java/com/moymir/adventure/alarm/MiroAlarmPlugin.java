@@ -25,7 +25,7 @@ public class MiroAlarmPlugin extends Plugin {
     private JSObject status(){
         android.content.SharedPreferences p=MiroAlarmScheduler.prefs(getContext());
         JSObject s=new JSObject();
-        s.put("featureVersion",4502);
+        s.put("featureVersion",4503);
         s.put("firebaseReady",!com.google.firebase.FirebaseApp.getApps(getContext()).isEmpty());
         s.put("enabled",p.getBoolean("enabled",false));
         s.put("hour",p.getInt("hour",7));s.put("minute",p.getInt("minute",0));
@@ -39,6 +39,12 @@ public class MiroAlarmPlugin extends Plugin {
         NotificationManager manager=(NotificationManager)getContext().getSystemService(android.content.Context.NOTIFICATION_SERVICE);
         s.put("fullScreenAllowed",Build.VERSION.SDK_INT<34||manager.canUseFullScreenIntent());
         return s;
+    }
+    @PluginMethod public void setPlayTimeOwner(PluginCall call) {
+        String child=call.getString("child","");
+        if(!child.isEmpty()&&!child.matches("[a-fA-F0-9-]{36}")){call.reject("Invalid child");return;}
+        getContext().getSharedPreferences("miro_playtime_owner",0).edit().putString("child",child).apply();
+        call.resolve();
     }
     @PluginMethod public void armPlayTime(PluginCall call) {
         String session = call.getString("session", "");

@@ -1,7 +1,7 @@
 {
   "name": "moy-mir-2-new",
   "private": true,
-  "version": "5.9.6",
+  "version": "5.9.7",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
@@ -33,5 +33,8 @@
     "playwright-core": "^1.65.0",
     "typescript": "^5.9.3",
     "vite": "^7.3.0"
+  },
+  "overrides": {
+    "debug": "4.4.3"
   }
 }

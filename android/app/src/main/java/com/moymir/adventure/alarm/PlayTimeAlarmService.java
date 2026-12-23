@@ -94,7 +94,7 @@ public final class PlayTimeAlarmService extends Service {
         if (warning&&!waiting) {
             String name = intent.getStringExtra("childName");
             String first = name == null || name.trim().isEmpty() ? "Осталось пять минут игрового времени." : name.trim() + ", у тебя осталось пять минут.";
-            String words = first + (penalty ? " За минуту просрочки минус двадцать баллов. Попроси папу продлить время или закончи вовремя." : " Пожалуйста, закончи игру вовремя.");
+            String words = first + (penalty ? " За минуту просрочки минус десять баллов. Попроси папу продлить время или закончи вовремя." : " Пожалуйста, закончи игру вовремя.");
             try {
                 voice = new TextToSpeech(this, status -> handler.post(() -> {
                     if (status != TextToSpeech.SUCCESS || voice == null) return;

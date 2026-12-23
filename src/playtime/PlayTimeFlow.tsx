@@ -7,6 +7,7 @@ import {penaltyFor} from './playPenalty';
 
 type AlarmEvent={session:string;shownAt:number;confirmedAt:number;penaltyEnabled?:boolean};
 const native=registerPlugin<{
+ setPlayTimeOwner(p:{child:string}):Promise<void>;
  playTimeEvents():Promise<{events:AlarmEvent[]}>;
  markPlayTimeEndShown(p:{session:string}):Promise<void>;
  acknowledgePlayTime(p:{session:string}):Promise<void>;
@@ -25,6 +26,11 @@ export function PlayTimeFlow({cloud}:{cloud:Cloud}){
  const current=useRef<{session:Session;deadline:number}|null>(null);
  const attempted=useRef('');
  const settling=useRef(false);
+ useEffect(()=>{
+  if(Capacitor.getPlatform()!=='android'||!Capacitor.isPluginAvailable('MiroAlarm'))return;
+  void native.setPlayTimeOwner({child:cloud.role==='child'?cloud.childId:''}).catch(console.warn);
+  return()=>{void native.setPlayTimeOwner({child:''}).catch(()=>{});};
+ },[cloud.role,cloud.childId]);
  useEffect(()=>{
   if(!enabled||!cloud.familyId||!cloud.childId||!supabase)return;
   let disposed=false,running=false;
@@ -100,7 +106,7 @@ export function PlayTimeFlow({cloud}:{cloud:Cloud}){
   return <div className="playtime-finish-dialog" role="alertdialog" aria-modal="true" aria-label="Осталось пять минут">
    <strong>Осталось пять минут</strong>
    <p>{cloud.childName}, у тебя осталось пять минут игрового времени. Пожалуйста, закончи игру вовремя.</p>
-   {warning.session.penalty_enabled?<p>Если не отметишь окончание, за каждую полную минуту ожидания вычитается 20 баллов, максимум 100. Если нужно больше времени, поговори с папой или закончи вовремя.</p>:null}
+   {warning.session.penalty_enabled?<p>Если не отметишь окончание, за каждую полную минуту ожидания вычитается 10 баллов, максимум 100. Если нужно больше времени, поговори с папой или закончи вовремя.</p>:null}
    <button type="button" onClick={()=>setWarningDismissed(warning.session.id)}>Понятно</button>
   </div>;
  }
@@ -108,7 +114,7 @@ export function PlayTimeFlow({cloud}:{cloud:Cloud}){
  return <div className="playtime-finish-dialog" role="alertdialog" aria-modal="true" aria-label="Игровое время закончилось">
   <strong>Игровое время закончилось</strong>
   <p>{cloud.childName}, выключи игру и нажми «Я закончил».</p>
-  {end.penaltyEnabled?<p>20 баллов за полную минуту без подтверждения, максимум 100. Сейчас: {penaltyFor(end.shownAt,now)}. После кнопки штраф больше не растёт. Списание только после подтверждения родителем.</p>:<p>Окончание игры должен подтвердить родитель.</p>}
+  {end.penaltyEnabled?<p>10 баллов за полную минуту без подтверждения, максимум 100. Сейчас: {penaltyFor(end.shownAt,now)}. Окончание должен подтвердить папа. Списание только после подтверждения родителем.</p>:<p>Окончание игры должен подтвердить родитель.</p>}
   <button type="button" onClick={()=>void confirm()}>Я закончил</button>
  </div>;
 }

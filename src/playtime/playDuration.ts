@@ -11,3 +11,5 @@ export function allowableMinutes(balance:number,daily:number,used:number){
 export function validRequestedMinutes(value:number, available:number){
  return Number.isInteger(value)&&value>=1&&value<=available&&value<=SESSION_MAX;
 }
+
+export function availableBankSpace(balance:number){return Math.max(0,120-Math.ceil(Math.max(0,balance)));}

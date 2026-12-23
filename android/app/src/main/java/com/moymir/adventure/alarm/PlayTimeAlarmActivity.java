@@ -42,7 +42,7 @@ public final class PlayTimeAlarmActivity extends Activity {
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setGravity(Gravity.CENTER);
-        content.setBackgroundColor(Color.rgb(17,30,51));
+        content.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,new int[]{Color.rgb(21,46,74),Color.rgb(13,25,48)}));
         int pad = (int)(28 * getResources().getDisplayMetrics().density);
         content.setPadding(pad,pad,pad,pad);
         TextView title = new TextView(this);
@@ -51,12 +51,18 @@ public final class PlayTimeAlarmActivity extends Activity {
         title.setTextColor(Color.WHITE);
         title.setGravity(Gravity.CENTER);
         content.addView(title);
+        if (!waiting) {
+            android.animation.ObjectAnimator pulse=android.animation.ObjectAnimator.ofPropertyValuesHolder(title,
+                android.animation.PropertyValuesHolder.ofFloat("scaleX",1f,1.045f,1f),
+                android.animation.PropertyValuesHolder.ofFloat("scaleY",1f,1.045f,1f));
+            pulse.setDuration(1600L); pulse.setRepeatCount(2); pulse.start();
+        }
         TextView message = new TextView(this);
         message.setText(waiting?"Окончание отмечено. Ждём подтверждения родителя.":warning
             ? prefix + "у тебя осталось пять минут игрового времени. Пожалуйста, закончи игру вовремя."+
-                (penalty?" Если не отметишь окончание, за каждую полную минуту вычитается 20 баллов, максимум 100. Если нужно больше времени, поговори с папой или закончи вовремя.":"")
+                (penalty?" Если не отметишь окончание, за каждую полную минуту вычитается 10 баллов, максимум 100. Если нужно больше времени, поговори с папой или закончи вовремя.":"")
             : prefix + "игровое время закончилось. Выключи игру и нажми «Я закончил»."+
-                (penalty?"\nКаждая полная минута без подтверждения: −20 баллов, не больше 100.":""));
+                (penalty?"\nКаждая полная минута без подтверждения: −10 баллов, не больше 100.":""));
         message.setTextSize(21);
         message.setTextColor(Color.rgb(215,233,250));
         message.setGravity(Gravity.CENTER);

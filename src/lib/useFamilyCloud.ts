@@ -123,7 +123,7 @@ export function useFamilyCloud(){
  async function login(email:string,password:string){if(!supabase)throw new Error('Сервер недоступен');const{error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error}
  async function logout(){
   if(!supabase)return;
-  if(Capacitor.isNativePlatform())try{await registerPlugin<{clearRemoteWake():Promise<void>}>("MiroAlarm").clearRemoteWake()}catch{}
+  if(Capacitor.isNativePlatform())try{const alarm=registerPlugin<{clearRemoteWake():Promise<void>;setPlayTimeOwner(p:{child:string}):Promise<void>}>("MiroAlarm");await alarm.clearRemoteWake();await alarm.setPlayTimeOwner({child:""})}catch{}
   // Unregister notifications from the old account before another family member signs in.
   try{
    const saved=JSON.parse(localStorage.getItem('moymir2-owned-push-token')||'null') as {token?:string;userId?:string}|null;

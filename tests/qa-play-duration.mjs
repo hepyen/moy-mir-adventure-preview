@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {durationLabel, allowableMinutes, validRequestedMinutes} from '../src/playtime/playDuration.ts';
+import {durationLabel, allowableMinutes, validRequestedMinutes, availableBankSpace} from '../src/playtime/playDuration.ts';
 test('minutes have clear hour labels',()=>{
  assert.equal(durationLabel(80),'1 ч 20 мин');
  assert.equal(durationLabel(100),'1 ч 40 мин');
@@ -18,3 +18,5 @@ test('both daily allowance and saved minutes still apply',()=>{
  assert.equal(validRequestedMinutes(20.5,100),false);
  assert.equal(validRequestedMinutes(0,100),false);
 });
+
+test('120 minute bank rejects excess purchases',()=>{assert.equal(availableBankSpace(110),10);assert.equal(availableBankSpace(120),0);assert.equal(availableBankSpace(60),60);});
