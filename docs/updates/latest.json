@@ -1,14 +1,14 @@
 {
-  "version": "5.9.6",
-  "title": "Мой мир 5.9.6 · Играть сейчас",
+  "version": "5.9.7",
+  "title": "Мой мир 5.9.7 · Игровое время под контролем",
   "notes": [
-    "В игровом времени появилось «Играть сейчас»: выбор из копилки, видимый отсчёт и уведомление родителю о запуске.",
-    "За пять минут Миро предупреждает. После «Я закончил» отсчёт закрывает родитель.",
-    "На обоих телефонах выберите «Обновить Android APK»."
+    "Обмен и игровой сеанс только с одобрения родителя. Копилка максимум 120 минут.",
+    "Таймер начинается после одобрения, сигналы за 5 минут и в конце, штраф 10 баллов за полную минуту.",
+    "На обоих телефонах установите Android 4.5.3 через кнопку «Обновить Android APK»."
   ],
-  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.9.6/MOY_MIR_5.9.6_OTA.zip",
-  "sha256": "41dbd587455aa7d69d1ce1164dddd03a554ba4fe36fdb0cf6c733731c543dc21",
+  "url": "https://github.com/hepyen/moy-mir-adventure-preview/releases/download/v5.9.7/MOY_MIR_5.9.7_OTA.zip",
+  "sha256": "263616669185be3df13e35eb6639f8f09a0f622373e78e461b5ffcf967b20a03",
   "nativeBaseVersion": "3.3.0",
   "required": false,
-  "apkUrl": "https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.5.2.html"
+  "apkUrl": "https://hepyen.github.io/moy-mir-adventure-preview/downloads/4.5.3.html"
 }
